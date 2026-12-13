@@ -13,6 +13,10 @@ data class ProjectSettings(
     val messageTemplate: String = "",
     /** What the build produces; AUTO looks at the workflow files. */
     val kind: ProjectKind = ProjectKind.AUTO,
+    /** Windows projects: ask about a release and tag after each push. */
+    val askRelease: Boolean = true,
+    /** How many version tags and releases to keep when pruning. */
+    val keepReleases: Int = 10,
 )
 
 data class Project(

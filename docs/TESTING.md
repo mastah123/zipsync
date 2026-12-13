@@ -251,3 +251,11 @@
 - [ ] After the Windows build passes, the Build pop-up shows the `.exe` / `.msi` with Share (not Install), a menu with Share file / Save to Downloads, and Delete. No "Ready to install" pop-up appears. Save to Downloads puts the file in the Downloads folder.
 - [ ] A Windows project left on Auto is detected from its workflow file; switching to Android makes a build with no APK say "The artifacts contain no .apk file."
 - [ ] The branch bar under the commit list shows only the branch name and the switch arrow.
+
+## 0.26.0
+- [ ] Windows project (needs the token's Contents: read and write): push a zip. A "Create a release?" dialog appears after the push with the next tag (v0.1.0 for a repo with no version tags, otherwise the highest plus one patch). Android projects never show it.
+- [ ] Not now closes it. Never ask for this project closes it and switches off "Ask about a release after each push" in project settings; switching it on again brings the dialog back.
+- [ ] Create: the tag appears on GitHub on the pushed commit, the Windows workflow starts, and the release with the .exe appears when it passes. Creating the same tag again says it already exists and changes nothing. A tag like 1.0 or v1.2 is refused.
+- [ ] Pre-release switch: the tag becomes v1.2.3-beta and the published release is marked pre-release (copy the 0.26.0 Tauri workflow again first).
+- [ ] Delete older versions: with more than N version tags the dialog lists how many releases and tags will go; the button reads "Create and delete N". After confirming, only those tags and their releases are gone, the newest N and the new tag remain, and non-version tags (such as "notes") stay. With fewer than N it says "Nothing older to delete."
+- [ ] With a token that lacks write access, the dialog shows GitHub's error and nothing is changed.

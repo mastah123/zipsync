@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.26.0] - 2026-12-13
+
+### Added
+- Releases and tags for Windows projects: after each push ZipSync asks "Create a release?" with a suggested next tag (v1.2.3). Yes creates the tag on the pushed commit through the GitHub API, which starts the workflow; the workflow builds and publishes the release. Existing tags are never moved or overwritten, and a pre-release switch adds `-beta`.
+- Optional pruning in the same dialog: "Delete older versions (keep newest N)" lists what would go, says it cannot be undone and only happens when switched on. Only `vX.Y.Z` tags and their releases are touched, and the new tag is always kept.
+- Project settings for Windows projects: "Ask about a release after each push", "Never ask" in the dialog, and "Keep the newest releases and tags" (default 10).
+
+### Changed
+- The Tauri workflow template marks tags with a suffix (such as `-beta`) as pre-releases. Copy it again from project settings to get this.
+
 ## [0.25.0] - 2026-12-13
 
 ### Added

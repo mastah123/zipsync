@@ -21,6 +21,10 @@ class GitHubHttp(private val token: String) {
 
     fun post(path: String) = request("POST", path) { }
 
+    fun postJson(path: String, json: String) = request("POST", path, body = json) { }
+
+    fun delete(path: String) = request("DELETE", path) { }
+
     /** Downloads logs or artifacts. GitHub answers with a redirect to a signed storage address. */
     fun download(path: String, target: File, maxBytes: Long) {
         val location = request("GET", path, redirects = true) { it.getHeaderField("Location") }
@@ -56,6 +60,7 @@ class GitHubHttp(private val token: String) {
         method: String,
         path: String,
         redirects: Boolean = false,
+        body: String? = null,
         read: (HttpURLConnection) -> T,
     ): T {
         val connection = URI("https://api.github.com$path").toURL().openConnection() as HttpURLConnection
@@ -69,7 +74,12 @@ class GitHubHttp(private val token: String) {
             connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
             if (method == "POST") {
                 connection.doOutput = true
-                connection.outputStream.close()
+                if (body == null) {
+                    connection.outputStream.close()
+                } else {
+                    connection.setRequestProperty("Content-Type", "application/json")
+                    connection.outputStream.use { it.write(body.toByteArray()) }
+                }
             }
             val code = connection.responseCode
             val accepted = if (redirects) code in 300..399 else code in 200..299
@@ -84,6 +94,7 @@ class GitHubHttp(private val token: String) {
         401 -> "GitHub rejected the token. It may be wrong or expired."
         403, 429 -> "GitHub denied the request. Check the token permissions (Contents and Workflows: read and write, Actions: read) or wait for the rate limit."
         404 -> "GitHub couldn't find it. Check that the token includes this repository."
+        422 -> "GitHub refused it. The tag may already exist."
         410 -> "This item has expired on GitHub."
         else -> "GitHub returned error $code."
     }

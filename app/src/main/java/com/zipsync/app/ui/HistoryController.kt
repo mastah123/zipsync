@@ -31,7 +31,7 @@ class HistoryController(
     private val importActive: (String) -> Boolean,
     private val identity: () -> GitIdentity,
     private val store: HistoryStore,
-    private val onPushed: () -> Unit = {},
+    private val onPushed: (Project, String) -> Unit = { _, _ -> },
     private val onBranch: (Project) -> Unit = {},
 ) {
     private val cache = mutableStateMapOf<String, List<CommitEntry>>()
@@ -163,7 +163,7 @@ class HistoryController(
         try {
             val sha = io { Publisher(token()).push(File(target.folder), target.repoUrl, target.branch) }
             watch(target, sha)
-            onPushed()
+            onPushed(target, sha)
             message = "Pushed ${sha.take(7)}. Watching the build."
         } catch (e: CancellationException) {
             throw e

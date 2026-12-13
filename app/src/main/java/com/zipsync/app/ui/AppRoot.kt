@@ -8,6 +8,7 @@ import com.zipsync.app.ui.build.InstallPrompt
 import com.zipsync.app.ui.build.LogScreen
 import com.zipsync.app.ui.history.CommitScreen
 import com.zipsync.app.ui.build.BuildHistoryScreen
+import com.zipsync.app.ui.release.ReleaseDialog
 import com.zipsync.app.ui.importzip.DiffScreen
 import com.zipsync.app.ui.importzip.PickProjectScreen
 import com.zipsync.app.ui.lock.LockScreen
@@ -50,4 +51,5 @@ private fun AppContent(model: AppViewModel) {
         Screen.Projects -> ProjectsScreen(model)
     }
     InstallPrompt(model)
+    ReleaseDialog(model)
 }

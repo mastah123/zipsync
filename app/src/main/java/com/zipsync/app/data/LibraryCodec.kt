@@ -61,6 +61,8 @@ object LibraryCodec {
         addProperty("maxDeletedPercent", s.maxDeletedPercent)
         addProperty("messageTemplate", s.messageTemplate)
         addProperty("kind", s.kind.name)
+        addProperty("askRelease", s.askRelease)
+        addProperty("keepReleases", s.keepReleases)
     }
 
     private fun decodeSettings(o: JsonObject): ProjectSettings {
@@ -74,6 +76,8 @@ object LibraryCodec {
             maxDeletedFiles = (o.get("maxDeletedFiles")?.asInt ?: defaults.maxDeletedFiles).coerceAtLeast(0),
             maxDeletedPercent = (o.get("maxDeletedPercent")?.asInt ?: defaults.maxDeletedPercent).coerceIn(0, 100),
             messageTemplate = o.get("messageTemplate")?.asString ?: defaults.messageTemplate,
+            askRelease = o.get("askRelease")?.asBoolean ?: defaults.askRelease,
+            keepReleases = (o.get("keepReleases")?.asInt ?: defaults.keepReleases).coerceIn(1, 100),
             kind = o.get("kind")?.asString?.let { name -> ProjectKind.entries.firstOrNull { it.name == name } } ?: defaults.kind,
         )
     }

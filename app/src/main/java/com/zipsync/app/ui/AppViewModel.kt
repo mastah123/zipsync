@@ -102,6 +102,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             finishSetup()
         },
     )
+    val release = ReleaseController(
+        viewModelScope,
+        { vault.load() },
+        { project -> update(library.save(project.copy(settings = project.settings.copy(askRelease = false)))) },
+    )
+
     val imports = ImportController(
         application, viewModelScope, { vault.load() }, { library.find(it) },
         { project, sha ->
@@ -111,6 +117,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 firstImportDone = true
             }
             pushed()
+            release.offer(project, sha)
         },
         { store.identity },
     )
@@ -120,7 +127,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         { id -> imports.session(id)?.let { it.stage !is ImportStage.Done } == true },
         { store.identity },
         HistoryStore(application),
-        ::pushed,
+        { project, sha ->
+            pushed()
+            release.offer(project, sha)
+        },
         { project -> update(library.save(project)) },
     )
     val lock = LockController(store)

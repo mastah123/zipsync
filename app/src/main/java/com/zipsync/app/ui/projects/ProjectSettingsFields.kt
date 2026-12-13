@@ -56,6 +56,19 @@ fun ProjectSettingsFields(settings: SettingsDraft, enabled: Boolean, onChange: (
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Row(
+            Modifier.fillMaxWidth().toggleable(settings.askRelease, enabled, Role.Switch) {
+                onChange(settings.copy(askRelease = it))
+            },
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Ask about a release after each push", Modifier.weight(1f))
+            Switch(checked = settings.askRelease, onCheckedChange = null, enabled = enabled)
+        }
+        NumberField("Keep the newest releases and tags (when deleting older)", settings.keepReleases, enabled) {
+            onChange(settings.copy(keepReleases = it))
+        }
     }
     Text("Import settings", style = MaterialTheme.typography.titleMedium)
     ModeChips(settings.commitMode, enabled) { onChange(settings.copy(commitMode = it)) }
