@@ -244,3 +244,10 @@
 - [ ] Build 3-dot menu > Build history: shows "No finished builds yet" on a fresh project. After a build passes or fails it appears with result, short id, time ago, "took ...", size and version; a failed build shows its first error line. Close and reopen the app: the list is there at once. Back returns to the project.
 - [ ] Import 3-dot menu > Import from link: a link without https:// shows "Enter a full https:// link." A public direct https link to a zip downloads and opens the normal review; a missing or private link shows a clear error. After a push the downloaded copy is removed, and the message does not complain about deleting an original.
 - [ ] Tab menu > Mute notifications (changes to Unmute): push and let a build finish with the app in the background: no notification, buzz or tone for the muted project; other projects still notify. Unmute brings them back. The mute survives a backup restore.
+
+## 0.25.0
+- [ ] Project settings has a Project type row (Auto, Android, Windows) and the Details tab lists it. An existing Android project keeps working as before: APK card with Install, the install pop-up and the version line.
+- [ ] Choose Windows: "Copy Tauri workflow" appears. Tap it and paste somewhere to check the YAML. Put it in `.github/workflows/windows.yml` of a Tauri repo (via a zip; ZipSync warns about the workflow change) and push.
+- [ ] After the Windows build passes, the Build pop-up shows the `.exe` / `.msi` with Share (not Install), a menu with Share file / Save to Downloads, and Delete. No "Ready to install" pop-up appears. Save to Downloads puts the file in the Downloads folder.
+- [ ] A Windows project left on Auto is detected from its workflow file; switching to Android makes a build with no APK say "The artifacts contain no .apk file."
+- [ ] The branch bar under the commit list shows only the branch name and the switch arrow.

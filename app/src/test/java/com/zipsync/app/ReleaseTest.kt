@@ -2,7 +2,6 @@ package com.zipsync.app
 
 import com.zipsync.app.git.ChangePlan
 import com.zipsync.app.git.CommitEntry
-import com.zipsync.app.git.HistoryText
 import com.zipsync.app.model.Checklist
 import com.zipsync.app.model.DiffNav
 import com.zipsync.app.safety.FileChecks
@@ -17,13 +16,6 @@ class ReleaseTest {
         CommitEntry("abc1234ff", "Add login screen", 0L, true, "mastah"),
         CommitEntry("def5678aa", "Fix crash on start", 0L, false, "Claude", 3, 1),
     )
-
-    @Test fun historyText() {
-        val text = HistoryText.format("App", entries)
-        assertTrue(text.startsWith("App: 2 commits"))
-        assertTrue(text.contains("def5678  1970-01-01 00:00  Fix crash on start (+3 -1) [not pushed]"))
-        assertTrue(text.contains("by mastah"))
-    }
 
     private fun plan(writes: List<ZipItem>, tracked: Set<String> = emptySet()) = ChangePlan(
         null, "t", emptyList(), writes, emptyList(), 0, emptyList(), null, tracked,

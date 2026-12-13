@@ -32,13 +32,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zipsync.app.build.BuildRecord
+import com.zipsync.app.model.ProjectKind
 import com.zipsync.app.install.ApkInstaller
 import com.zipsync.app.ui.common.ButtonLabel
 import com.zipsync.app.ui.common.InfoChip
 import java.io.File
 import java.util.Locale
 
-/** One downloaded APK: name, size and version, with Install and Delete. */
+/** One downloaded file: an APK with Install, or a Windows file with Share. Both can be deleted. */
 @Composable
 fun ApkCard(record: BuildRecord, path: String, installed: Boolean, busy: Boolean, onDelete: () -> Unit) {
     val context = LocalContext.current
@@ -56,18 +57,23 @@ fun ApkCard(record: BuildRecord, path: String, installed: Boolean, busy: Boolean
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = { ApkInstaller.install(context, path) }, modifier = Modifier.weight(1f)) { Text("Install") }
-                OutlinedButton(onClick = onDelete, enabled = !busy) { ButtonLabel(Icons.Default.Delete, "Delete APK") }
+                val apk = ProjectKind.isApk(path)
+                if (apk) {
+                    Button(onClick = { ApkInstaller.install(context, path) }, modifier = Modifier.weight(1f)) { Text("Install") }
+                } else {
+                    Button(onClick = { ApkExport.share(context, path) }, modifier = Modifier.weight(1f)) { Text("Share") }
+                }
+                OutlinedButton(onClick = onDelete, enabled = !busy) { ButtonLabel(Icons.Default.Delete, if (apk) "Delete APK" else "Delete") }
                 var menu by remember { mutableStateOf(false) }
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More APK actions") }
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More file actions") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Share APK") }, onClick = { menu = false; ApkExport.share(context, path) })
+                        DropdownMenuItem(text = { Text("Share file") }, onClick = { menu = false; ApkExport.share(context, path) })
                         DropdownMenuItem(text = { Text("Save to Downloads") }, onClick = { menu = false; ApkExport.saveToDownloads(context, path) })
                     }
                 }
             }
-            if (installed) InfoChip("Already installed", Icons.Default.CheckCircle)
+            if (installed && ProjectKind.isApk(path)) InfoChip("Already installed", Icons.Default.CheckCircle)
         }
     }
 }

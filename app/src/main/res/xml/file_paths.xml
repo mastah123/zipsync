@@ -2,5 +2,4 @@
 <paths>
     <files-path name="artifacts" path="artifacts/" />
     <files-path name="logs" path="logs/" />
-    <files-path name="exports" path="exports/" />
 </paths>

@@ -12,27 +12,28 @@ import java.io.File
 
 /** Hands a downloaded APK to another app, or copies it to the phone's Downloads folder. */
 object ApkExport {
-    private const val MIME = "application/vnd.android.package-archive"
+    private fun mime(path: String) =
+        if (path.endsWith(".apk", ignoreCase = true)) "application/vnd.android.package-archive" else "application/octet-stream"
 
     fun share(context: Context, path: String) {
         val file = File(path)
-        if (!file.isFile) return toast(context, "The APK is no longer available.")
+        if (!file.isFile) return toast(context, "The file is no longer available.")
         val uri = FileSharing.uri(context, file)
         val send = Intent(Intent.ACTION_SEND)
-            .setType(MIME)
+            .setType(mime(path))
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = ClipData.newRawUri(file.name, uri)
-        val chooser = Intent.createChooser(send, "Share APK").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(chooser) }.onFailure { toast(context, "No app could take the APK.") }
+        val chooser = Intent.createChooser(send, "Share file").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(chooser) }.onFailure { toast(context, "No app could take the file.") }
     }
 
     fun saveToDownloads(context: Context, path: String) {
         val file = File(path)
-        if (!file.isFile) return toast(context, "The APK is no longer available.")
+        if (!file.isFile) return toast(context, "The file is no longer available.")
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
-            put(MediaStore.MediaColumns.MIME_TYPE, MIME)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime(path))
             put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
         }
         val resolver = context.contentResolver
@@ -44,7 +45,7 @@ object ApkExport {
             toast(context, "Saved ${file.name} to Downloads.")
         } catch (e: Exception) {
             resolver.delete(target, null, null)
-            toast(context, "Couldn't save the APK: ${e.message ?: e.javaClass.simpleName}")
+            toast(context, "Couldn't save the file: ${e.message ?: e.javaClass.simpleName}")
         }
     }
 

@@ -11,6 +11,8 @@ data class ProjectSettings(
     val maxDeletedPercent: Int = 25,
     /** Wraps the commit message, e.g. "feat: {message}". Empty means the message is used as written. */
     val messageTemplate: String = "",
+    /** What the build produces; AUTO looks at the workflow files. */
+    val kind: ProjectKind = ProjectKind.AUTO,
 )
 
 data class Project(

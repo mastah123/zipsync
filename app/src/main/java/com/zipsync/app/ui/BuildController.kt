@@ -1,5 +1,6 @@
 package com.zipsync.app.ui
 
+import com.zipsync.app.model.ProjectKind
 import com.zipsync.app.build.SkippedBuild
 import com.zipsync.app.build.ApkCleaner
 import com.zipsync.app.install.ApkStatus
@@ -123,14 +124,14 @@ class BuildController(
 
     /** Remembers the version inside the downloaded APK, so it can still be shown after the APK is deleted. */
     fun captureVersion(record: BuildRecord) {
-        if (record.packageName != null || record.apks.isEmpty()) return
+        if (record.packageName != null || record.apks.none { ProjectKind.isApk(it) }) return
         scope.launch { captureNow(record) }
     }
 
     private suspend fun captureNow(record: BuildRecord) {
         if (record.packageName != null) return
         val version = withContext(Dispatchers.IO) {
-            record.apks.firstOrNull { File(it).isFile }?.let { ApkStatus.archive(context, it) }
+            record.apks.firstOrNull { ProjectKind.isApk(it) && File(it).isFile }?.let { ApkStatus.archive(context, it) }
         } ?: return
         BuildHub.change(record.projectId) {
             if (it.sha == record.sha) {

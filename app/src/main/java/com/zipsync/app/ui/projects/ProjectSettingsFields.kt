@@ -10,6 +10,11 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import com.zipsync.app.model.ProjectKind
+import com.zipsync.app.model.WindowsWorkflow
 import com.zipsync.app.model.MessageTemplate
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -25,6 +30,33 @@ import com.zipsync.app.ui.common.ModeChips
 
 @Composable
 fun ProjectSettingsFields(settings: SettingsDraft, enabled: Boolean, onChange: (SettingsDraft) -> Unit) {
+    Text("Project type", style = MaterialTheme.typography.titleMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ProjectKind.entries.forEach { option ->
+            FilterChip(
+                selected = settings.kind == option,
+                onClick = { onChange(settings.copy(kind = option)) },
+                label = { Text(option.label) },
+                enabled = enabled,
+            )
+        }
+    }
+    Text(
+        "Auto reads .github/workflows. Windows builds keep .exe and .msi files, which you can share to a PC.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (settings.kind == ProjectKind.WINDOWS) {
+        val clipboard = LocalClipboardManager.current
+        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(WindowsWorkflow.TAURI)) }) {
+            Text("Copy Tauri workflow")
+        }
+        Text(
+            "Paste it into ${WindowsWorkflow.PATH} in your zip. It builds on every push to master and on v* tags.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     Text("Import settings", style = MaterialTheme.typography.titleMedium)
     ModeChips(settings.commitMode, enabled) { onChange(settings.copy(commitMode = it)) }
     CommitMessageNote()

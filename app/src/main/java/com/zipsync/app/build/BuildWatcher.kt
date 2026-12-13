@@ -21,6 +21,8 @@ class BuildWatcher(
     private val now: () -> Long = System::currentTimeMillis,
     private val autoRerun: () -> Boolean = { false },
     private val keepBuilds: () -> Int = { ApkHistory.KEEP },
+    /** The file types to keep from an artifact: "apk" for Android, "exe" and "msi" for Windows. */
+    private val extensions: List<String> = listOf("apk"),
 ) {
     suspend fun watch(start: BuildRecord): BuildRecord {
         var record = start
@@ -140,7 +142,7 @@ class BuildWatcher(
             artifacts.flatMap { artifact ->
                 val zip = File(target, "${artifact.id}.zip")
                 api.downloadArtifact(artifact.id, zip)
-                ArtifactUnpacker.unpack(zip, File(target, artifact.id.toString())).also { zip.delete() }
+                ArtifactUnpacker.unpack(zip, File(target, artifact.id.toString()), extensions).also { zip.delete() }
             }
         } catch (e: Exception) {
             target.deleteRecursively()
@@ -153,7 +155,7 @@ class BuildWatcher(
                 downloadPending = false,
                 apks = apks.map { it.path },
                 sizeBytes = apks.sumOf { it.length() }.takeIf { it > 0 } ?: record.sizeBytes,
-                note = if (apks.isEmpty()) "The artifacts contain no APK." else null,
+                note = if (apks.isEmpty()) "The artifacts contain no ${extensions.joinToString("/") { ".$it" }} file." else null,
                 prompted = false,
             ),
         )

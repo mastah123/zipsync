@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zipsync.app.build.BuildHub
 import com.zipsync.app.build.BuildRecord
 import com.zipsync.app.install.InstallTracker
+import com.zipsync.app.model.ProjectKind
 import com.zipsync.app.ui.AppViewModel
 import com.zipsync.app.ui.common.ConfirmDialog
 import com.zipsync.app.ui.common.InfoChip
@@ -44,7 +45,7 @@ fun InstallPrompt(model: AppViewModel) {
     var returned by remember { mutableStateOf<String?>(null) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { InstallTracker.take()?.let { returned = it } }
 
-    val ready = records.values.firstOrNull { it.apks.isNotEmpty() && !it.prompted && !it.state.active }
+    val ready = records.values.firstOrNull { it.apks.any { ProjectKind.isApk(it) } && !it.prompted && !it.state.active }
     // Back from the installer: the "Ready to install" pop-up has done its job.
     LaunchedEffect(returned, ready?.projectId) {
         if (ready != null && returned != null && returned in ready.apks) BuildHub.markPrompted(ready.projectId)
@@ -53,7 +54,7 @@ fun InstallPrompt(model: AppViewModel) {
         ReadyDialog(model, ready)
         return
     }
-    records.values.filter { it.apks.isNotEmpty() && it.prompted && !it.state.active }
+    records.values.filter { it.apks.any { ProjectKind.isApk(it) } && it.prompted && !it.state.active }
         .forEach { key(it.projectId) { InstalledDialog(model, it, returned in it.apks) { returned = null } } }
 }
 

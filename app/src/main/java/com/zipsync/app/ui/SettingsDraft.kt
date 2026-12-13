@@ -1,6 +1,7 @@
 package com.zipsync.app.ui
 
 import com.zipsync.app.model.CommitMode
+import com.zipsync.app.model.ProjectKind
 import com.zipsync.app.model.ProjectSettings
 
 /** Project settings as edited text, before validation. */
@@ -12,6 +13,7 @@ data class SettingsDraft(
     val maxFiles: String,
     val maxPercent: String,
     val messageTemplate: String = "",
+    val kind: ProjectKind = ProjectKind.AUTO,
 ) {
     /** Returns null when a number is invalid. */
     fun parse(): ProjectSettings? {
@@ -25,13 +27,14 @@ data class SettingsDraft(
             maxDeletedFiles = files,
             maxDeletedPercent = percent,
             messageTemplate = messageTemplate.trim(),
+            kind = kind,
         )
     }
 
     companion object {
         fun from(s: ProjectSettings) = SettingsDraft(
             s.commitMode, s.cleanExtract, s.keepList.joinToString("\n"), s.defaultMessage,
-            s.maxDeletedFiles.toString(), s.maxDeletedPercent.toString(), s.messageTemplate,
+            s.maxDeletedFiles.toString(), s.maxDeletedPercent.toString(), s.messageTemplate, s.kind,
         )
     }
 }

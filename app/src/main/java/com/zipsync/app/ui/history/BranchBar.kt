@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -34,7 +33,6 @@ fun BranchBar(
     enabled: Boolean,
     onOpen: () -> Unit,
     onPick: (String) -> Unit,
-    onShare: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -51,7 +49,6 @@ fun BranchBar(
                 )
                 Text(branch, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             }
-            IconButton(onClick = onShare) { Icon(Icons.Default.Share, contentDescription = "Share commit list") }
             Box {
                 IconButton(enabled = enabled, onClick = { open = true; onOpen() }) {
                     Icon(Icons.Default.ArrowDropDown, contentDescription = "Switch branch")

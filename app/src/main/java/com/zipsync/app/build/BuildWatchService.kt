@@ -1,6 +1,8 @@
 package com.zipsync.app.build
 
 import com.zipsync.app.data.AppStore
+import com.zipsync.app.model.ProjectKind
+import java.io.File
 import com.zipsync.app.data.BuildLogStore
 import com.zipsync.app.share.Feedback
 import android.app.NotificationManager
@@ -56,6 +58,8 @@ class BuildWatchService : Service() {
             publish = BuildHub::update,
             autoRerun = { AppStore(this).autoRerun },
             keepBuilds = { AppStore(this).keepBuilds },
+            extensions = AppStore(this).loadLibrary().find(record.projectId)
+                ?.let { ProjectKind.resolve(it.settings.kind, File(it.folder)).extensions } ?: listOf("apk"),
         )
         val job = scope.launch(Dispatchers.IO) {
             val result = watcher.watch(record)

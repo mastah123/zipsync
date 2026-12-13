@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.25.0] - 2026-12-13
+
+### Added
+- Project type (project settings): Auto, Android or Windows. Auto reads `.github/workflows`; a Tauri or `windows-latest` workflow without Gradle counts as Windows.
+- Windows desktop builds: the build keeps `.exe` and `.msi` files from the artifact. The Build pop-up shows them with Share, Save to Downloads and Delete, and there is no install prompt or APK version lookup for them.
+- "Copy Tauri workflow" button (project settings, Windows type): a ready `windows.yml` that builds on pushes to master and on `v*` tags, and publishes tag builds as a GitHub Release.
+
+### Removed
+- The commit list share button in the branch bar (and the text export behind it).
+
 ## [0.24.0] - 2026-12-09
 
 ### Added

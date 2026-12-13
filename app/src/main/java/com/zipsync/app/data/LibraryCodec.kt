@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.zipsync.app.model.CommitMode
 import com.zipsync.app.model.Project
+import com.zipsync.app.model.ProjectKind
 import com.zipsync.app.model.ProjectSettings
 
 object LibraryCodec {
@@ -59,6 +60,7 @@ object LibraryCodec {
         addProperty("maxDeletedFiles", s.maxDeletedFiles)
         addProperty("maxDeletedPercent", s.maxDeletedPercent)
         addProperty("messageTemplate", s.messageTemplate)
+        addProperty("kind", s.kind.name)
     }
 
     private fun decodeSettings(o: JsonObject): ProjectSettings {
@@ -72,6 +74,7 @@ object LibraryCodec {
             maxDeletedFiles = (o.get("maxDeletedFiles")?.asInt ?: defaults.maxDeletedFiles).coerceAtLeast(0),
             maxDeletedPercent = (o.get("maxDeletedPercent")?.asInt ?: defaults.maxDeletedPercent).coerceIn(0, 100),
             messageTemplate = o.get("messageTemplate")?.asString ?: defaults.messageTemplate,
+            kind = o.get("kind")?.asString?.let { name -> ProjectKind.entries.firstOrNull { it.name == name } } ?: defaults.kind,
         )
     }
 }

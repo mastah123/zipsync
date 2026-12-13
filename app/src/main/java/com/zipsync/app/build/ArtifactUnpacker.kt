@@ -7,8 +7,8 @@ import java.util.zip.ZipFile
 object ArtifactUnpacker {
     private const val MAX_TOTAL = 1024L * 1024 * 1024
 
-    /** Extracts an artifact and returns the APK files inside it. */
-    fun unpack(zip: File, target: File): List<File> {
+    /** Extracts an artifact and returns the files inside it that end with one of [extensions] (APKs by default). */
+    fun unpack(zip: File, target: File, extensions: List<String> = listOf("apk")): List<File> {
         target.mkdirs()
         val root = target.canonicalPath + File.separator
         val apks = mutableListOf<File>()
@@ -22,7 +22,7 @@ object ArtifactUnpacker {
                     file.outputStream().use { output -> total += input.copyTo(output) }
                 }
                 if (total > MAX_TOTAL) throw IOException("The artifact is too large.")
-                if (file.name.endsWith(".apk", ignoreCase = true)) apks += file
+                if (extensions.any { file.name.endsWith(".$it", ignoreCase = true) }) apks += file
             }
         }
         return apks

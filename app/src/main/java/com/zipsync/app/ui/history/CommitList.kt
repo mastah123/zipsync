@@ -12,13 +12,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.platform.LocalContext
-import com.zipsync.app.git.HistoryText
-import com.zipsync.app.share.ExportFiles
-import com.zipsync.app.share.FileSharing
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -66,7 +62,6 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
     val entries = history.entries(project.id)
     val listState = rememberLazyListState()
     val refreshing = history.isRefreshing(project.id)
-    val context = LocalContext.current
     // Whenever the history has been updated, bring the latest commit back to the top.
     LaunchedEffect(refreshing, entries?.firstOrNull()?.id) {
         if (!refreshing && !entries.isNullOrEmpty()) listState.animateScrollToItem(0)
@@ -112,11 +107,6 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
             enabled = !history.busy,
             onOpen = { history.loadBranches(project) },
             onPick = { history.switchBranch(project, it) },
-            onShare = {
-                val list = entries.orEmpty()
-                val file = ExportFiles.write(context, "${project.name}-commits", HistoryText.format(project.name, list))
-                FileSharing.shareText(context, file, "Share commit list")
-            },
         )
     }
 
