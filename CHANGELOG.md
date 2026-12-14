@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.28.0] - 2026-12-14
+
+### Changed
+- Add/Edit project: rows for Name and Repository, the same DIRECTORY card as the Active tab (with a Choose button), and an Import settings row. The Name row is back, so a project can be renamed; picking a repository only replaces the name when it is empty or still the old repository's name.
+- Import settings are tidy: groups of rows in the Settings card style (Project type, Import, Commit message, Ask before deleting, and Windows releases for Windows projects). Switches are toggle rows; text and number values open small dialogs.
+- Every titled section (token, permissions, builds and downloads, app lock, backup, first-run setup) now sits on the same rounded card as Settings and the Active tab.
+
 ## [0.27.0] - 2026-12-13
 
 ### Changed

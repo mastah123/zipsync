@@ -79,8 +79,6 @@ class FormController(
         loadingRepos = false
     }
 
-    private fun isNew() = library().find(draft.id) == null
-
     /** Looks the repository up by its link, to fill in the clone address and default branch. */
     fun chooseLink(link: String) {
         val url = RepoUrl.parse(link)
@@ -108,7 +106,7 @@ class FormController(
 
     fun choose(repo: GitHubRepo) {
         draft = draft.copy(
-            name = if (isNew()) repo.fullName.substringAfter('/') else draft.name,
+            name = draft.name.takeIf { it.isNotBlank() && it != RepoUrl.parse(draft.repoUrl)?.repo } ?: repo.fullName.substringAfter('/'),
             repoUrl = repo.cloneUrl,
             branch = repo.defaultBranch,
         )

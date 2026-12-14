@@ -2,7 +2,7 @@
 
 A personal Android app that takes a full-project zip, commits it to GitHub and fetches the GitHub Actions build. Built with Kotlin, Jetpack Compose (Material 3) and JGit.
 
-**Version:** 0.27.0 · **Requires:** Android 11+
+**Version:** 0.28.0 · **Requires:** Android 11+
 
 ## Features
 

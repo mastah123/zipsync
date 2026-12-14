@@ -267,3 +267,9 @@
 - [ ] Add project: only Repository, Folder and Import settings rows. Repository opens your GitHub list; picking one shows owner/repo and fills the name and default branch. "Enter a link instead" accepts https://github.com/owner/repo. Folder opens the picker. Import settings opens its page and back returns to the form. Save with no repository says "Choose a repository."
 - [ ] Edit project keeps the existing name and branch.
 - [ ] Any message (such as "Switched to dev." or "Pushed ...") disappears after about 2 seconds and does not reappear after leaving and returning.
+
+## 0.28.0
+- [ ] Add project shows Name and Repository rows, a DIRECTORY card with a Choose button, and an Import settings row. Name opens a dialog; picking a repository fills an empty name; typing your own name and picking another repository keeps your name.
+- [ ] Edit an existing project: the Name row can rename it, and the new name shows in the tab and Details.
+- [ ] Import settings page: groups Project type, Import, Commit message, Ask before deleting (and Windows releases for a Windows project). Toggle rows switch on tap; "Never delete", "Default message", "Template" and the number rows open a dialog and Save updates the row value. The template dialog's chips fill the field. Back returns to the form and Save project keeps the values.
+- [ ] Token, Permissions, Builds and downloads, App lock, Backup and the first-run Setup screen all use rounded cards with a small title above, and everything still works (Check and save, Allow, switches, Export/Import).
