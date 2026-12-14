@@ -259,3 +259,11 @@
 - [ ] Pre-release switch: the tag becomes v1.2.3-beta and the published release is marked pre-release (copy the 0.26.0 Tauri workflow again first).
 - [ ] Delete older versions: with more than N version tags the dialog lists how many releases and tags will go; the button reads "Create and delete N". After confirming, only those tags and their releases are gone, the newest N and the new tag remain, and non-version tags (such as "notes") stay. With fewer than N it says "Nothing older to delete."
 - [ ] With a token that lacks write access, the dialog shows GitHub's error and nothing is changed.
+
+## 0.27.0
+- [ ] Settings shows rounded cards: Permissions and GitHub token, then "Preferences" with Builds and downloads and Theme, then App lock and Backup. Rows have an icon, a label, a value where useful and an arrow.
+- [ ] Permissions, GitHub token and Builds and downloads each open a page with a back arrow (and the system back button returns to Settings). Remove token is only on the token page and still asks for confirmation.
+- [ ] Theme row: tap it, pick System, Light or Dark; the value and the whole app change. The sun/moon icon in the header still switches Light/Dark.
+- [ ] Add project: only Repository, Folder and Import settings rows. Repository opens your GitHub list; picking one shows owner/repo and fills the name and default branch. "Enter a link instead" accepts https://github.com/owner/repo. Folder opens the picker. Import settings opens its page and back returns to the form. Save with no repository says "Choose a repository."
+- [ ] Edit project keeps the existing name and branch.
+- [ ] Any message (such as "Switched to dev." or "Pushed ...") disappears after about 2 seconds and does not reappear after leaving and returning.

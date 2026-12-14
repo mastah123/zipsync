@@ -79,9 +79,36 @@ class FormController(
         loadingRepos = false
     }
 
+    private fun isNew() = library().find(draft.id) == null
+
+    /** Looks the repository up by its link, to fill in the clone address and default branch. */
+    fun chooseLink(link: String) {
+        val url = RepoUrl.parse(link)
+        val current = token()
+        if (url == null) {
+            error = "That is not a GitHub repository link."
+            return
+        }
+        if (current == null) {
+            error = "Add a GitHub token in Settings first."
+            return
+        }
+        error = null
+        loadingRepos = true
+        repoJob = scope.launch {
+            try {
+                choose(withContext(Dispatchers.IO) { GitHubApi(current).repository(url.owner, url.repo) })
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                error = ErrorText.describe(e, current)
+                loadingRepos = false
+            }
+        }
+    }
+
     fun choose(repo: GitHubRepo) {
         draft = draft.copy(
-            name = draft.name.ifBlank { repo.fullName.substringAfter('/') },
+            name = if (isNew()) repo.fullName.substringAfter('/') else draft.name,
             repoUrl = repo.cloneUrl,
             branch = repo.defaultBranch,
         )
@@ -90,6 +117,10 @@ class FormController(
 
     fun submit() {
         if (busy) return
+        if (RepoUrl.parse(draft.repoUrl) == null) {
+            error = "Choose a repository."
+            return
+        }
         val project = draft.copy(
             name = draft.name.trim(),
             repoUrl = draft.repoUrl.trim(),

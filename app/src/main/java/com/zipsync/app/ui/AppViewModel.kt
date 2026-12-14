@@ -39,6 +39,7 @@ sealed interface Screen {
     data class Log(val projectId: String) : Screen
     data class Commit(val projectId: String, val commitId: String) : Screen
     data class Builds(val projectId: String) : Screen
+    data class SettingsPage(val page: com.zipsync.app.ui.settings.SettingsPage) : Screen
     data object Projects : Screen
 }
 
@@ -293,6 +294,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         if (form.busy) return
         screen = when {
+            screen is Screen.SettingsPage -> Screen.Settings
             screen is Screen.Log || screen is Screen.Commit || screen is Screen.Builds -> Screen.Home
             (screen is Screen.Form || screen == Screen.Settings) && incoming.pending != null -> Screen.PickProject
             store.setupDone -> {

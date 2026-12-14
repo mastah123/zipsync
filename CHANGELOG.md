@@ -2,7 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
-## [0.26.0] - 2026-12-13
+## [0.27.0] - 2026-12-13
+
+### Changed
+- Settings now use rounded cards with rows that have an icon, a label and an arrow. Permissions, GitHub token and Builds and downloads each open on their own page, so Remove token can't be tapped by accident from the main list.
+- The Theme row shows System, Light or Dark and opens a small menu; System is back. The sun/moon button in the header still switches between Light and Dark.
+- Add/Edit project uses the same rows: Repository, Folder and Import settings. The Name, Repository URL and Branch fields are gone; the name and default branch come from the repository you pick. "Enter a link instead" in the repository list covers repositories that are not listed.
+- Messages (snackbars) disappear after 2 seconds, or sooner when you leave the screen.
+ - 2026-12-13
 
 ### Added
 - Releases and tags for Windows projects: after each push ZipSync asks "Create a release?" with a suggested next tag (v1.2.3). Yes creates the tag on the pushed commit through the GitHub API, which starts the workflow; the workflow builds and publishes the release. Existing tags are never moved or overwritten, and a pre-release switch adds `-beta`.

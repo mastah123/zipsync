@@ -16,6 +16,10 @@ class GitHubApi(token: String) {
         http.get("/repos/$owner/$repo")
     }
 
+    /** One repository, for its clone address and default branch. */
+    fun repository(owner: String, repo: String): GitHubRepo =
+        GitHubParser.repos("[" + http.get("/repos/$owner/$repo").body + "]").single()
+
     fun repositories(): List<GitHubRepo> {
         val all = mutableListOf<GitHubRepo>()
         for (page in 1..MAX_PAGES) {

@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.zipsync.app.github.GitHubRepo
 
 @Composable
-fun RepoPickerDialog(repos: List<GitHubRepo>?, onPick: (GitHubRepo) -> Unit, onDismiss: () -> Unit) {
+fun RepoPickerDialog(repos: List<GitHubRepo>?, onPick: (GitHubRepo) -> Unit, onLink: () -> Unit, onDismiss: () -> Unit) {
     var query by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -44,7 +44,7 @@ fun RepoPickerDialog(repos: List<GitHubRepo>?, onPick: (GitHubRepo) -> Unit, onD
                 }
             }
         },
-        confirmButton = {},
+        confirmButton = { TextButton(onClick = onLink) { Text("Enter a link instead") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
 }
