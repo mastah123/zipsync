@@ -286,3 +286,8 @@
 ## 0.28.3
 - [ ] Skim Projects, Active, Details, History, Build, Release dialog and the import flow: texts are shorter and still make sense; nothing is cut off or missing.
 - [ ] Messages after Pull, Push, Backup, Create tag and the delete confirmations read correctly.
+
+## 0.28.4
+- [ ] Clone a repository, rename its branch on GitHub (main to master), then add the project with that folder: it saves and the History tab shows "master".
+- [ ] An empty clone on "main" for a repository whose branch is "master" saves and pushes to master.
+- [ ] A clone with uncommitted files, or commits not on GitHub, still refuses with a message saying why.

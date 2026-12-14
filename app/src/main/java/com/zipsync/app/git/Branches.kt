@@ -29,17 +29,24 @@ class Branches(private val token: String?) {
             throw RepoException("Commit or discard the uncommitted files in this clone before switching branches.")
         }
         fetch(git, url)
-        val current = repository.branch
-        val head = repository.resolve(Constants.HEAD)
-        val currentRemote = repository.resolve(Syncer.remoteRef(current))
-        if (head != null && head != currentRemote) {
-            val merged = currentRemote != null && RevWalk(repository).use { walk ->
-                walk.isMergedInto(walk.parseCommit(head), walk.parseCommit(currentRemote))
-            }
-            if (!merged) throw RepoException("\"$current\" has commits that GitHub doesn't have. Push them before switching.")
-        }
         val remote = repository.resolve(Syncer.remoteRef(branch))
-            ?: throw RepoException("GitHub has no \"$branch\" branch.")
+        val head = repository.resolve(Constants.HEAD)
+        if (head == null && remote == null) {
+            // Nothing committed anywhere yet: just point the empty clone at the branch.
+            repository.updateRef(Constants.HEAD).link(Constants.R_HEADS + branch)
+            return@use
+        }
+        if (remote == null) throw RepoException("GitHub has no \"$branch\" branch.")
+        if (head != null) {
+            val currentRemote = repository.resolve(Syncer.remoteRef(repository.branch))
+            // Safe when every local commit is already on GitHub: on the old branch, or on the target (a renamed branch).
+            val safe = listOfNotNull(currentRemote, remote).any { known ->
+                known == head || RevWalk(repository).use { walk ->
+                    walk.isMergedInto(walk.parseCommit(head), walk.parseCommit(known))
+                }
+            }
+            if (!safe) throw RepoException("\"${repository.branch}\" has commits that GitHub doesn't have. Push them before switching.")
+        }
         if (repository.findRef("refs/heads/$branch") == null) {
             git.checkout().setCreateBranch(true).setName(branch).setStartPoint(remote.name)
                 .setUpstreamMode(CreateBranchCommand.SetupUpstreamMode.NOTRACK).call()

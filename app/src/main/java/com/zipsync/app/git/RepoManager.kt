@@ -48,7 +48,12 @@ class RepoManager(private val token: String?) {
         }
         val current = git.repository.branch
         if (current != branch) {
-            throw RepoException("This clone is on branch \"$current\", not \"$branch\".")
+            // A branch renamed on GitHub leaves old clones behind: move them over when nothing would be lost.
+            try {
+                Branches(token).switch(git.repository.directory.parentFile, url, branch)
+            } catch (e: RepoException) {
+                throw RepoException("This clone is on branch \"$current\", not \"$branch\". ${e.message}")
+            }
         }
         adaptToPhoneStorage(git)
     }

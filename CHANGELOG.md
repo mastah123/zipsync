@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.28.4] - 2026-12-14
+
+### Fixed
+- Adding a project with an existing clone that is on an old branch name (for example "main" after the branch was renamed to "master" on GitHub) no longer fails with "This clone is on branch ...". ZipSync moves the clone to the project's branch when no commits or files would be lost, and an empty clone is simply pointed at the branch. Otherwise it still refuses and says why.
+
 ## [0.28.3] - 2026-12-14
 
 ### Changed
