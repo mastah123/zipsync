@@ -273,3 +273,8 @@
 - [ ] Edit an existing project: the Name row can rename it, and the new name shows in the tab and Details.
 - [ ] Import settings page: groups Project type, Import, Commit message, Ask before deleting (and Windows releases for a Windows project). Toggle rows switch on tap; "Never delete", "Default message", "Template" and the number rows open a dialog and Save updates the row value. The template dialog's chips fill the field. Back returns to the form and Save project keeps the values.
 - [ ] Token, Permissions, Builds and downloads, App lock, Backup and the first-run Setup screen all use rounded cards with a small title above, and everything still works (Check and save, Allow, switches, Export/Import).
+
+## 0.28.1
+- [ ] Repository picker: rounded search field filters the list; rows show owner/repo with the default branch (and "private" with a lock); "Enter a link instead" is a row at the top; Close dismisses.
+- [ ] Folder picker: DIRECTORY card shows the current path; "Up one folder" goes up; tapping a folder row opens it; "New folder here" asks for a name and opens the new folder; a bad name shows an error line; "Use this folder" returns the path.
+- [ ] Release dialog: Pre-release and Delete older releases are toggle rows in a rounded group; tag field is rounded. Link and repository-link dialogs have rounded fields.

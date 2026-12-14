@@ -26,6 +26,10 @@ import com.zipsync.app.model.ReleaseVersion
 import com.zipsync.app.ui.AppViewModel
 import com.zipsync.app.ui.ReleaseStage
 import com.zipsync.app.ui.common.LoadingBar
+import com.zipsync.app.ui.settings.FieldShape
+import com.zipsync.app.ui.settings.GroupDivider
+import com.zipsync.app.ui.settings.SettingsGroup
+import com.zipsync.app.ui.settings.ToggleRow
 
 /** Asks whether to tag the pushed commit. Pruning is listed in full and only happens when it is switched on. */
 @Composable
@@ -57,10 +61,17 @@ fun ReleaseDialog(model: AppViewModel) {
                             singleLine = true,
                             supportingText = { Text(if (ReleaseVersion.valid(finalTag)) "Will create $finalTag" else "Use a tag like v1.2.3") },
                             isError = !ReleaseVersion.valid(finalTag),
+                            shape = FieldShape,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        SwitchRow("Pre-release (adds -beta)", prerelease) { prerelease = it }
-                        SwitchRow("Delete older versions (keep newest ${prompt.project.settings.keepReleases})", prune) { prune = it }
+                        SettingsGroup(color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                            ToggleRow(null, "Pre-release (adds -beta)", prerelease, { prerelease = it })
+                            GroupDivider()
+                            ToggleRow(
+                                null, "Delete older versions", prune, { prune = it },
+                                text = "Keep the newest ${prompt.project.settings.keepReleases}",
+                            )
+                        }
                         if (prune) {
                             Text(
                                 if (count == 0) "Nothing older to delete."
@@ -82,18 +93,6 @@ fun ReleaseDialog(model: AppViewModel) {
                 dismissButton = { TextButton(onClick = controller::dismiss) { Text("Not now") } },
             )
         }
-    }
-}
-
-@Composable
-private fun SwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

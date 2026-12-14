@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.28.1] - 2026-12-14
+
+### Changed
+- Pop-ups now match the rest of the app: the repository picker has a rounded search field and rows with the default branch (and a lock for private repositories); the folder picker has the DIRECTORY card, an "Up one folder" row, folder rows with arrows and a "New folder here" row; the release, link and repository-link dialogs use the same rounded fields and toggle rows.
+
 ## [0.28.0] - 2026-12-14
 
 ### Changed

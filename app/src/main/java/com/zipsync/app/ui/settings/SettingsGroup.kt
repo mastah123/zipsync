@@ -30,18 +30,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zipsync.app.ui.common.ChevronRightIcon
 
-/** A rounded card holding rows, in the same color as the Active tab's cards. */
+/** The rounded corners of text fields everywhere in the app. */
+val FieldShape = RoundedCornerShape(16.dp)
+
+/** A rounded card holding rows, in the same color as the Active tab's cards. Inside a dialog, pass a lighter [color]. */
 @Composable
-fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun SettingsGroup(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Surface(
         modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = color,
     ) { Column(content = content) }
 }
 
@@ -60,6 +68,7 @@ fun NavRow(
     value: String? = null,
     end: ImageVector = ChevronRightIcon,
     enabled: Boolean = true,
+    subtitle: String? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.5f)
@@ -68,7 +77,12 @@ fun NavRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         if (value != null) {
             Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
@@ -79,7 +93,7 @@ fun NavRow(
 /** A row with a switch at the end; the whole row toggles it. */
 @Composable
 fun ToggleRow(
-    icon: ImageVector,
+    icon: ImageVector?,
     title: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
@@ -92,7 +106,7 @@ fun ToggleRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+        if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (text != null) {
@@ -128,6 +142,7 @@ fun EditDialog(
                     label = { Text(label) },
                     singleLine = lines == 1,
                     minLines = lines,
+                    shape = FieldShape,
                     keyboardOptions = if (numbers) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
                     modifier = Modifier.fillMaxWidth(),
                 )

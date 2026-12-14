@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
+import com.zipsync.app.ui.settings.FieldShape
 import com.zipsync.app.model.ZipLink
 
 /** Asks for the https link of a zip, then hands the checked link on. */
@@ -32,6 +33,7 @@ fun LinkDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                     onValueChange = { text = it; wrong = false },
                     label = { Text("https:// link to a zip") },
                     singleLine = true,
+                    shape = FieldShape,
                     isError = wrong,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     modifier = Modifier.fillMaxWidth(),

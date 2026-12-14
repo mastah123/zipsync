@@ -1,5 +1,18 @@
 package com.zipsync.app.ui.projects
 
+import com.zipsync.app.ui.settings.SettingsGroup
+import com.zipsync.app.ui.settings.NavRow
+import com.zipsync.app.ui.settings.GroupDivider
+import com.zipsync.app.ui.settings.EditDialog
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.padding
 import com.zipsync.app.ui.common.SkeletonLines
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -31,48 +44,48 @@ import java.io.File
 fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val root = remember { File(FileAccess.root) }
     var current by remember { mutableStateOf(File(start).takeIf { start.isNotBlank() && it.isDirectory } ?: root) }
-    var newName by remember { mutableStateOf("") }
+    var creating by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val children by produceState<List<File>?>(null, current) {
         value = null
         value = withContext(Dispatchers.IO) { Folders.children(current) }
     }
 
+    val inner = MaterialTheme.colorScheme.surfaceContainerHighest
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Choose folder") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(current.path)
-                if (current != root) {
-                    TextButton(onClick = { current = current.parentFile ?: root }) { Text("↑ Up") }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = inner) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text("DIRECTORY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(current.path, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                SettingsGroup(color = inner) {
+                    if (current != root) {
+                        NavRow(Icons.AutoMirrored.Filled.ArrowBack, "Up one folder", { current = current.parentFile ?: root })
+                        GroupDivider()
+                    }
+                    NavRow(Icons.Default.Add, "New folder here", { creating = true })
                 }
                 if (children == null) SkeletonLines(3)
-                LazyColumn(Modifier.heightIn(max = 240.dp)) {
-                    items(children.orEmpty(), key = { it.path }) { folder ->
-                        TextButton(onClick = { current = folder }, modifier = Modifier.fillMaxWidth()) {
-                            Text("📁 ${folder.name}")
+                val list = children.orEmpty()
+                if (children != null && list.isEmpty()) {
+                    Text("No folders here.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (list.isNotEmpty()) {
+                    SettingsGroup(color = inner) {
+                        LazyColumn(Modifier.heightIn(max = 240.dp)) {
+                            itemsIndexed(list, key = { _, folder -> folder.path }) { index, folder ->
+                                if (index > 0) GroupDivider()
+                                NavRow(Icons.Default.Home, folder.name, { current = folder })
+                            }
                         }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = newName,
-                        onValueChange = { newName = it; failed = false },
-                        label = { Text("New folder") },
-                        singleLine = true,
-                        isError = failed,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(
-                        enabled = newName.isNotBlank(),
-                        onClick = {
-                            val created = Folders.create(current, newName)
-                            if (created == null) failed = true else { current = created; newName = "" }
-                        },
-                    ) { Text("Create") }
-                }
-                if (failed) Text("Couldn't create that folder. Check the name.")
+                if (failed) Text("Couldn't create that folder. Check the name.", color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
@@ -80,4 +93,15 @@ fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () ->
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+    if (creating) {
+        EditDialog(
+            title = "New folder",
+            value = "",
+            onSave = { name ->
+                val created = Folders.create(current, name)
+                if (created == null) failed = true else { current = created; failed = false }
+            },
+            onDismiss = { creating = false },
+        )
+    }
 }

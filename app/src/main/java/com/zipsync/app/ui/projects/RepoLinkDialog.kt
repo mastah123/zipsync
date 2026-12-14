@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.zipsync.app.ui.settings.FieldShape
 import com.zipsync.app.model.RepoUrl
 
 /** Asks for a GitHub repository link when the repository is not in the list. */
@@ -26,6 +27,7 @@ fun RepoLinkDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                 onValueChange = { text = it },
                 label = { Text("https://github.com/owner/repo") },
                 singleLine = true,
+                shape = FieldShape,
                 isError = text.isNotBlank() && RepoUrl.parse(text) == null,
                 modifier = Modifier.fillMaxWidth(),
             )
