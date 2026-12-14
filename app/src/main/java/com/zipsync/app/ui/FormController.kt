@@ -56,7 +56,7 @@ class FormController(
     fun loadRepos() {
         val current = token()
         if (current == null) {
-            error = "Add a GitHub token in Settings to list your repositories."
+            error = "Add a token in Settings."
             return
         }
         error = null
@@ -84,11 +84,11 @@ class FormController(
         val url = RepoUrl.parse(link)
         val current = token()
         if (url == null) {
-            error = "That is not a GitHub repository link."
+            error = "Not a GitHub repository link."
             return
         }
         if (current == null) {
-            error = "Add a GitHub token in Settings first."
+            error = "Add a token in Settings."
             return
         }
         error = null
@@ -129,7 +129,7 @@ class FormController(
             ?: if (parsed == null) "Deletion limits must be whole numbers (percent 0 to 100)." else null
         if (error != null || parsed == null) return
         if (!FileAccess.isGranted()) {
-            error = "Allow All files access first (Settings)."
+            error = "Allow file access in Settings."
             return
         }
 

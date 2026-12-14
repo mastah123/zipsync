@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.28.3] - 2026-12-14
+
+### Changed
+- Shorter wording across the whole app: hints, empty states, confirmations and status messages (for example "Allow file access in Settings.", "Add a token in Settings.", "Pulled the latest commits.", "Preview only"). No behavior changes.
+
 ## [0.28.2] - 2026-12-14
 
 ### Changed

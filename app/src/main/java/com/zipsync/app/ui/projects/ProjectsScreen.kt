@@ -100,7 +100,7 @@ fun ProjectsScreen(model: AppViewModel) {
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
-                                Text("Create a new token in Settings before pushes stop working.")
+                                Text("Create a new token in Settings.")
                                 OutlinedButton(onClick = { model.show(Screen.Settings) }) { Text("Open Settings") }
                             }
                         }
@@ -112,7 +112,7 @@ fun ProjectsScreen(model: AppViewModel) {
                         EmptyState(
                             icon = Icons.AutoMirrored.Filled.List,
                             title = "No projects yet",
-                            text = "Add a GitHub repository, then share zips from Claude straight into it.",
+                            text = "Add a repository, then share zips from Claude.",
                             action = "Add project",
                             onAction = { model.show(Screen.Form(null)) },
                         )

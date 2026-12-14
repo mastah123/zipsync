@@ -97,8 +97,8 @@ fun HomeScreen(model: AppViewModel) {
                 EmptyState(
                     icon = Icons.Default.Home,
                     title = if (none) "No projects yet" else "No open projects",
-                    text = if (none) "Add a GitHub repository, then share zips from Claude straight into it."
-                    else "Open a project from the Projects list to work on it here.",
+                    text = if (none) "Add a repository, then share zips from Claude."
+                    else "Open a project from Projects.",
                     action = if (none) "Add project" else "Go to Projects",
                     onAction = { model.show(if (none) Screen.Form(null) else Screen.Projects) },
                     modifier = Modifier.padding(16.dp),

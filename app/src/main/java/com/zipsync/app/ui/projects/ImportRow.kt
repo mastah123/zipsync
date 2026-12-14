@@ -60,7 +60,7 @@ fun ImportRow(
     val busy = stage is ImportStage.Working
     val subtitle = when {
         reading -> "Reading zip…"
-        stage == null -> if (enabled) "Tap to choose a zip" else "Allow All files access in Settings"
+        stage == null -> if (enabled) "Tap to choose a zip" else "Allow file access in Settings"
         stage is ImportStage.Working -> stage.step
         stage is ImportStage.Review -> when {
             session?.countdown != null -> "Auto commit in ${session?.countdown} s"
@@ -112,7 +112,7 @@ fun ImportRow(
                     }
                     HorizontalDivider()
                     DropdownMenuItem(
-                        text = { Text("Preview only (changes nothing)") },
+                        text = { Text("Preview only") },
                         leadingIcon = { if (preview) Icon(Icons.Default.Check, contentDescription = "On") },
                         onClick = { menu = false; onPreview(!preview) },
                     )

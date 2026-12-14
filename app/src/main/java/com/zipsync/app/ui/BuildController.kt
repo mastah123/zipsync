@@ -60,7 +60,7 @@ class BuildController(
         messages.remove(project.id)
         infos.remove(project.id)
         if (BuildReuse.reusable(BuildHub.record(project.id), sha) { File(it).isFile }) {
-            infos[project.id] = "Already checked: the build passed and the APK is on your phone."
+            infos[project.id] = "Build passed. APK already on this phone."
             return
         }
         val saved = BuildReuse.savedApks(ApkHistory.list(context.filesDir, project.id), sha)
@@ -68,7 +68,7 @@ class BuildController(
         val record = newRecord(project, sha)
         if (record != null && saved.isNotEmpty() && passed) {
             BuildHub.put(record.copy(state = BuildState.PASSED, apks = saved, prompted = true))
-            infos[project.id] = "Restored from this phone. Nothing was downloaded."
+            infos[project.id] = "Restored from this phone."
             return
         }
         watch(project, sha)
@@ -87,7 +87,7 @@ class BuildController(
         val sha = withContext(Dispatchers.IO) {
             GitAccess.open(File(project.folder)).use { it.repository.resolve("HEAD")?.name }
         }
-        if (sha == null) messages[project.id] = "This project has no commits yet." else check(project, sha)
+        if (sha == null) messages[project.id] = "No commits yet." else check(project, sha)
     }
 
     fun resume(record: BuildRecord) =
@@ -98,7 +98,7 @@ class BuildController(
 
     fun rerun(record: BuildRecord) = act(record.projectId) {
         val current = token() ?: run {
-            messages[record.projectId] = "Add a GitHub token in Settings."
+            messages[record.projectId] = "Add a token in Settings."
             return@act
         }
         val failed = record.runs.filter(BuildEvaluator::failed)

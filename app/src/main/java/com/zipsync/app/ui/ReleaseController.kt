@@ -68,14 +68,14 @@ class ReleaseController(
             return
         }
         if (finalTag in ready.tags) {
-            prompt = current.copy(stage = ReleaseStage.Failed("The tag $finalTag already exists. Existing tags are never moved."))
+            prompt = current.copy(stage = ReleaseStage.Failed("Tag $finalTag already exists."))
             return
         }
         val plan = if (prune) plan(ready, current.project.settings.keepReleases, finalTag) else PrunePlan(emptyList(), emptyList())
         prompt = current.copy(stage = ReleaseStage.Working)
         scope.launch {
             try {
-                val api = api(current.project) ?: throw IllegalStateException("Add a GitHub token in Settings.")
+                val api = api(current.project) ?: throw IllegalStateException("Add a token in Settings.")
                 withContext(Dispatchers.IO) { api.createTag(finalTag, current.sha) }
                 var failed = 0
                 withContext(Dispatchers.IO) {
@@ -89,7 +89,7 @@ class ReleaseController(
                     deleted > 0 -> " Deleted ${plan.releases.size} release(s) and ${plan.tags.size} tag(s)."
                     else -> " Nothing older to delete."
                 }
-                prompt = current.copy(stage = ReleaseStage.Done("Tag $finalTag created. The workflow builds it and publishes the release.$extra"))
+                prompt = current.copy(stage = ReleaseStage.Done("Tag $finalTag created. The workflow publishes the release.$extra"))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

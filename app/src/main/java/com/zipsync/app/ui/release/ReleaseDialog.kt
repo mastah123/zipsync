@@ -53,7 +53,7 @@ fun ReleaseDialog(model: AppViewModel) {
                 title = { Text("Create a release?") },
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Tag commit ${prompt.sha.take(7)} of ${prompt.project.name}. The workflow then builds it and publishes the release.")
+                        Text("Tags commit ${prompt.sha.take(7)}. The workflow builds and publishes the release.")
                         OutlinedTextField(
                             value = tag,
                             onValueChange = { tag = it },
@@ -75,7 +75,7 @@ fun ReleaseDialog(model: AppViewModel) {
                         if (prune) {
                             Text(
                                 if (count == 0) "Nothing older to delete."
-                                else "This cannot be undone. It will delete ${plan.releases.size} release(s) and ${plan.tags.size} tag(s):\n" +
+                                else "This cannot be undone. Deletes ${plan.releases.size} release(s) and ${plan.tags.size} tag(s):\n" +
                                     (plan.tags.take(10).joinToString(", ") + if (plan.tags.size > 10) " and ${plan.tags.size - 10} more" else ""),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,

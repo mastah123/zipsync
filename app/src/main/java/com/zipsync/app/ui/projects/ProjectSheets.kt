@@ -85,7 +85,7 @@ fun ProjectSheet(
 @Composable
 fun ColumnScope.ImportSheetContent(model: AppViewModel, project: Project, session: ImportSession?) {
     if (session == null) {
-        Text("No zip yet. Share a zip from Claude to ZipSync, or tap Import and choose one.")
+        Text("No zip yet. Share one from Claude, or tap Import.")
         return
     }
     when (val stage = session.stage) {
@@ -100,7 +100,7 @@ fun ColumnScope.ImportSheetContent(model: AppViewModel, project: Project, sessio
         is ImportStage.Working -> Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StepTracker(com.zipsync.app.model.ImportSteps.forProgress(stage.step))
             LoadingBar(stage.step)
-            Text("Keep ZipSync open until this finishes.")
+            Text("Keep the app open.")
         }
         is ImportStage.Blocked -> Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),

@@ -38,7 +38,7 @@ class BackupController(
                     ?: throw IOException("Couldn't write the file.")
                 stream.use { it.write(text.toByteArray()) }
             }
-            "Backup saved. It does not contain your token."
+            "Backup saved. No token included."
         }
     }
 
@@ -79,7 +79,7 @@ class BackupController(
                 val count = input.read(buffer)
                 if (count < 0) break
                 total += count
-                if (total > MAX_BYTES) throw IOException("The file is too large for a ZipSync backup.")
+                if (total > MAX_BYTES) throw IOException("File too large for a backup.")
                 out.write(buffer, 0, count)
             }
             return out.toString(Charsets.UTF_8.name())

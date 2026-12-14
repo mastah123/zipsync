@@ -67,7 +67,7 @@ fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: Buil
             EmptyState(
                 icon = Icons.Default.Build,
                 title = "No build yet",
-                text = "Push a zip, or check the latest commit of the clone.",
+                text = "Push a zip, or check the latest commit.",
             )
         } else {
             BuildBanner(record)
@@ -90,7 +90,7 @@ fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: Buil
         ConfirmDialog(
             title = "Clear downloads?",
             text = "Deletes every downloaded APK of \"${project.name}\", including saved earlier builds. " +
-                "Build results and commit history are kept.",
+                "Results and history are kept.",
             action = "Clear",
             onConfirm = { confirmClear = false; builds.clearDownloads(project.id) },
             onDismiss = { confirmClear = false },
@@ -99,7 +99,7 @@ fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: Buil
     if (deleting && record != null) {
         ConfirmDialog(
             title = "Delete the APK?",
-            text = "The downloaded APK is removed from this phone. Use Download again to get it back.",
+            text = "Removes the APK. Download again to get it back.",
             action = "Delete",
             onConfirm = { deleting = false; builds.deleteApk(record) },
             onDismiss = { deleting = false },

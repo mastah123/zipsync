@@ -282,3 +282,7 @@
 ## 0.28.2
 - [ ] Permissions, GitHub token and Builds and downloads pages show the card without a repeated title; the first-run Setup screen still shows "Permissions" and "GitHub token" titles.
 - [ ] Settings texts read shorter; App lock row is "App lock", Backup rows are "Export projects" and "Import projects" and still work.
+
+## 0.28.3
+- [ ] Skim Projects, Active, Details, History, Build, Release dialog and the import flow: texts are shorter and still make sense; nothing is cut off or missing.
+- [ ] Messages after Pull, Push, Backup, Create tag and the delete confirmations read correctly.

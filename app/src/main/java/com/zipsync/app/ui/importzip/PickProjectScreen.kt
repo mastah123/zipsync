@@ -53,7 +53,7 @@ fun PickProjectScreen(model: AppViewModel) {
             ModeChips(override) { override = it }
             if (override == CommitMode.AUTO) CommitMessageNote()
             DryRunToggle(dryRun) { dryRun = it }
-            if (!model.fileAccess) Text("Allow All files access in Settings first.")
+            if (!model.fileAccess) Text("Allow file access in Settings first.")
 
             when {
                 scores == null && model.fileAccess -> LoadingBar("Comparing with your projects…")

@@ -70,7 +70,7 @@ fun BuildHistoryScreen(model: AppViewModel, projectId: String) {
                 EmptyState(
                     icon = Icons.Default.Build,
                     title = "No finished builds yet",
-                    text = "Builds ZipSync watches are listed here once they pass or fail.",
+                    text = "Watched builds appear here once finished.",
                 )
             }
         } else {

@@ -74,8 +74,8 @@ fun ProjectFormScreen(model: AppViewModel, isNew: Boolean) {
         SettingsGroup {
             NavRow(Icons.Default.Settings, "Import settings", onClick = { showSettings = true })
         }
-        if (!model.fileAccess) SettingNote("Allow All files access in Settings to choose a folder.")
-        SettingNote("Pick an existing clone of the repository, or an empty folder to clone into. The branch is the repository's default; change it later under the commit list.")
+        if (!model.fileAccess) SettingNote("Allow file access in Settings.")
+        SettingNote("An existing clone, or an empty folder to clone into.")
 
         form.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (form.busy) {

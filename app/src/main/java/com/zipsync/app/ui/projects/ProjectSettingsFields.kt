@@ -63,7 +63,7 @@ fun ProjectSettingsFields(settings: SettingsDraft, enabled: Boolean, onChange: (
                     )
                 }
             }
-            SettingNote("Auto reads .github/workflows. Windows builds keep .exe and .msi files, which you can share to a PC.")
+            SettingNote("Auto reads .github/workflows. Windows builds keep .exe and .msi files.")
         }
     }
 

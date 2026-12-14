@@ -45,7 +45,7 @@ fun CommitScreen(model: AppViewModel, projectId: String, commitId: String) {
     val entry = model.history.entries(projectId)?.firstOrNull { it.id == commitId }
     val result by produceState<Result<List<FileChange>>?>(null, projectId, commitId) {
         value = if (project == null) {
-            Result.failure(IllegalStateException("This project is no longer in ZipSync."))
+            Result.failure(IllegalStateException("This project was removed."))
         } else {
             withContext(Dispatchers.IO) { runCatching { CommitChanges.read(File(project.folder), commitId) } }
         }

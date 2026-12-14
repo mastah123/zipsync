@@ -88,7 +88,7 @@ private fun ReadyDialog(model: AppViewModel, ready: BuildRecord) {
     if (confirmDelete) {
         ConfirmDialog(
             title = "Delete the APK?",
-            text = "The downloaded APK is removed from this phone. You can download it again from the Build tab.",
+            text = "Removes the APK. You can download it again.",
             action = "Delete",
             onConfirm = { confirmDelete = false; model.builds.deleteApk(ready); dismiss() },
             onDismiss = { confirmDelete = false },
@@ -111,8 +111,8 @@ private fun InstalledDialog(model: AppViewModel, record: BuildRecord, fromInstal
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 InfoChip("${record.projectName} · commit ${record.sha.take(7)}")
                 Text(
-                    if (fromInstaller) "Delete the downloaded APK to free space? Keep it if the install didn't finish."
-                    else "Delete the downloaded APK to free space? You can download it again from the Build pop-up.",
+                    if (fromInstaller) "Delete the APK to free space? Keep it if the install didn't finish."
+                    else "Delete the APK to free space? You can download it again.",
                 )
             }
         },

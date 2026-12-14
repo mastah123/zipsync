@@ -92,7 +92,7 @@ fun DetailsSection(
                         DetailRow("Installed", "${installed.label} · ${VersionCompare.relation(installed.code, record.versionCode)}")
                     }
                 } else {
-                    Text("The version appears once the build's APK has been downloaded.", style = MaterialTheme.typography.bodySmall)
+                    Text("Shown after the APK is downloaded.", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -118,7 +118,7 @@ fun DetailsSection(
             DetailRow("Folder", project.folder)
             val result = status
             when {
-                !fileAccess -> Text("Allow All files access in Settings to read this folder.")
+                !fileAccess -> Text("Allow file access in Settings.")
                 result == null -> SkeletonLines(3)
                 else -> result.fold(
                     onSuccess = {

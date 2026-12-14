@@ -39,7 +39,7 @@ fun LinkDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    if (wrong) "Enter a full https:// link." else "The link must open the zip directly and need no sign-in.",
+                    if (wrong) "Enter a full https:// link." else "Must be a direct link, no sign-in.",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (wrong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

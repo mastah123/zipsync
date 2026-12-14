@@ -77,7 +77,7 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
                 EmptyState(
                     icon = Icons.AutoMirrored.Filled.List,
                     title = "No commits yet",
-                    text = "Commits you push from ZipSync appear here.",
+                    text = "Your pushed commits appear here.",
                 )
             }
             else -> PullToRefreshBox(

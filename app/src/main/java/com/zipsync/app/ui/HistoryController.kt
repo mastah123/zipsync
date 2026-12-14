@@ -150,7 +150,7 @@ class HistoryController(
         step = "Syncing with GitHub…"
         val state = io { Syncer(token()).sync(folder, target.repoUrl, target.branch) }
         if (state is SyncState.Uncommitted || (state is SyncState.Unpushed && state.diverged)) {
-            message = "Resolve the folder first: it has uncommitted changes, or GitHub has newer commits."
+            message = "Resolve the folder first: uncommitted changes, or newer commits on GitHub."
             return@act
         }
         step = "Undoing…"
@@ -170,7 +170,7 @@ class HistoryController(
         } catch (e: Exception) {
             val network = NetworkErrors.isConnection(e)
             if (network) pendingPush += target.id
-            message = "Saved on this phone but not pushed: ${ErrorText.describe(e, token())}" +
+            message = "Saved, not pushed: ${ErrorText.describe(e, token())}" +
                 if (network) " ZipSync will push again when the network returns." else ""
         }
         setEntries(target.id, read(target))
@@ -184,7 +184,7 @@ class HistoryController(
                 val folder = File(target.folder)
                 val before = head(folder)
                 when (val state = Syncer(token()).sync(folder, target.repoUrl, target.branch)) {
-                    SyncState.Ready -> if (head(folder) == before) "Already up to date." else "Pulled the latest commits from GitHub."
+                    SyncState.Ready -> if (head(folder) == before) "Already up to date." else "Pulled the latest commits."
                     is SyncState.Uncommitted -> "Not pulled: ${state.files.size} uncommitted file(s) in this clone."
                     is SyncState.Unpushed ->
                         if (state.diverged) "Not pulled: this phone and GitHub both have new commits."

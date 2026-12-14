@@ -48,7 +48,7 @@ class BuildWatchService : Service() {
 
         val token = TokenVault(this).load()
         if (token == null) {
-            BuildHub.update(record.copy(state = BuildState.STOPPED, note = "Add a GitHub token in Settings."))
+            BuildHub.update(record.copy(state = BuildState.STOPPED, note = "Add a token in Settings."))
             return
         }
         val watcher = BuildWatcher(

@@ -85,7 +85,7 @@ fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () ->
                         }
                     }
                 }
-                if (failed) Text("Couldn't create that folder. Check the name.", color = MaterialTheme.colorScheme.error)
+                if (failed) Text("Couldn't create that folder.", color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
