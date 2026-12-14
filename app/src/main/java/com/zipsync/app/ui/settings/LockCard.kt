@@ -16,11 +16,11 @@ import com.zipsync.app.ui.common.SectionCard
 fun LockCard(model: AppViewModel) {
     val context = LocalContext.current
     val lock = model.lock
-    SectionCard("App lock") {
+    SectionCard("Security") {
         SettingRow(
             icon = Icons.Default.Lock,
-            title = "Ask for fingerprint or screen lock",
-            text = "The app locks after 30 seconds away. Off by default.",
+            title = "App lock",
+            text = "Fingerprint or screen lock after 30 seconds away.",
             modifier = Modifier.toggleable(lock.enabled, role = Role.Switch) { on ->
                 if (on) lock.enable(context) else lock.disable(context)
             },

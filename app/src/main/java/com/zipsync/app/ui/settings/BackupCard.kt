@@ -24,13 +24,13 @@ fun BackupCard(model: AppViewModel) {
     SectionCard("Backup") {
         SettingRow(
             icon = Icons.AutoMirrored.Filled.Send,
-            title = "Back up projects",
-            text = "Saves your projects and their settings. Your GitHub token is never included.",
+            title = "Export projects",
+            text = "Projects and settings. Never your token.",
         ) { Button(onClick = { exporter.launch("zipsync-backup.json") }) { Text("Export") } }
         SettingRow(
             icon = Icons.Default.Refresh,
-            title = "Restore from a backup",
-            text = "Adds the projects from a backup file to the ones you have.",
+            title = "Import projects",
+            text = "Adds projects from a backup file.",
         ) { OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Import") } }
         if (model.backup.busy) LoadingBar("Working…")
         model.backup.message?.let { SettingNote(it) }

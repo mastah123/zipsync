@@ -15,8 +15,8 @@ import com.zipsync.app.ui.settings.TokenCard
 fun SetupScreen(model: AppViewModel) {
     ScreenScaffold("Set up ZipSync") {
         Text("Allow file access and Install apps, then add your GitHub token. Notifications are optional.")
-        PermissionsCard(model)
-        TokenCard(model)
+        PermissionsCard(model, titled = true)
+        TokenCard(model, titled = true)
         SectionCard("First repository") {
             Text("Add a repository and choose its folder.")
             Button(

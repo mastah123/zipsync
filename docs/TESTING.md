@@ -278,3 +278,7 @@
 - [ ] Repository picker: rounded search field filters the list; rows show owner/repo with the default branch (and "private" with a lock); "Enter a link instead" is a row at the top; Close dismisses.
 - [ ] Folder picker: DIRECTORY card shows the current path; "Up one folder" goes up; tapping a folder row opens it; "New folder here" asks for a name and opens the new folder; a bad name shows an error line; "Use this folder" returns the path.
 - [ ] Release dialog: Pre-release and Delete older releases are toggle rows in a rounded group; tag field is rounded. Link and repository-link dialogs have rounded fields.
+
+## 0.28.2
+- [ ] Permissions, GitHub token and Builds and downloads pages show the card without a repeated title; the first-run Setup screen still shows "Permissions" and "GitHub token" titles.
+- [ ] Settings texts read shorter; App lock row is "App lock", Backup rows are "Export projects" and "Import projects" and still work.

@@ -31,13 +31,13 @@ import com.zipsync.app.ui.common.ConfirmDialog
 import com.zipsync.app.ui.common.SectionCard
 
 @Composable
-fun TokenCard(model: AppViewModel) {
+fun TokenCard(model: AppViewModel, titled: Boolean = false) {
     val tokens = model.tokens
     // Deliberately not saveable, so the token is never written to saved instance state.
     var input by remember { mutableStateOf("") }
     var confirmRemove by remember { mutableStateOf(false) }
 
-    SectionCard("GitHub token") {
+    SectionCard(if (titled) "GitHub token" else null) {
         val expiresAt = tokens.expiresAt
         val now = System.currentTimeMillis()
         val soon = tokens.saved && expiresAt != 0L && TokenExpiry.isSoon(expiresAt, now)
@@ -45,9 +45,9 @@ fun TokenCard(model: AppViewModel) {
             icon = if (tokens.saved) Icons.Default.CheckCircle else Icons.Default.Warning,
             title = if (tokens.saved) "Token saved" else "No token yet",
             text = when {
-                !tokens.saved -> "A fine-grained token lets ZipSync push to your repositories and read builds."
-                expiresAt == 0L -> "Saved and encrypted on this phone. No expiry date reported."
-                else -> "Saved and encrypted on this phone. " + TokenExpiry.describe(expiresAt, now)
+                !tokens.saved -> "Lets ZipSync push and read builds."
+                expiresAt == 0L -> "Encrypted on this phone. No expiry date."
+                else -> "Encrypted on this phone. " + TokenExpiry.describe(expiresAt, now)
             },
             tint = if (!tokens.saved || soon) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             description = if (tokens.saved) "Saved" else "Missing",

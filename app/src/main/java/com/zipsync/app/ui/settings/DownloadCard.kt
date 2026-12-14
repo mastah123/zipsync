@@ -20,35 +20,35 @@ import com.zipsync.app.ui.common.SectionCard
 
 @Composable
 fun DownloadCard(model: AppViewModel) {
-    SectionCard("Builds and downloads") {
+    SectionCard(null) {
         SettingRow(
             icon = Icons.Default.Refresh,
-            title = "Download APKs on mobile data",
-            text = "Off: ZipSync waits for Wi-Fi or another unmetered network.",
+            title = "Download on mobile data",
+            text = "Off waits for Wi-Fi.",
             modifier = Modifier.toggleable(model.downloadOnMobile, role = Role.Switch) { model.allowMobileDownloads(it) },
         ) { Switch(checked = model.downloadOnMobile, onCheckedChange = null) }
         SettingRow(
             icon = Icons.Default.Build,
-            title = "Re-run failed builds once",
-            text = "If a build fails because of a network problem, not a code error, ZipSync re-runs it one time.",
+            title = "Retry failed builds",
+            text = "Once, only after a network failure.",
             modifier = Modifier.toggleable(model.autoRerun, role = Role.Switch) { model.chooseAutoRerun(it) },
         ) { Switch(checked = model.autoRerun, onCheckedChange = null) }
         SettingRow(
             icon = Icons.Default.Refresh,
-            title = "Recheck when the network returns",
-            text = "Resumes builds that stopped, pushes again after a lost connection, and refreshes the history.",
+            title = "Recheck when back online",
+            text = "Resumes builds, retries pushes, refreshes history.",
             modifier = Modifier.toggleable(model.autoRecheck, role = Role.Switch) { model.chooseAutoRecheck(it) },
         ) { Switch(checked = model.autoRecheck, onCheckedChange = null) }
         SettingRow(
             icon = Icons.Default.Info,
             title = "Vibration and sound",
-            text = "A short buzz when a push finishes, and a buzz with a tone when a build finishes.",
+            text = "Buzz when a push finishes; buzz and tone when a build finishes.",
             modifier = Modifier.toggleable(model.feedback, role = Role.Switch) { model.chooseFeedback(it) },
         ) { Switch(checked = model.feedback, onCheckedChange = null) }
         SettingRow(
             icon = Icons.Default.Delete,
             title = "Keep recent builds",
-            text = "How many downloaded builds are kept per project. Older ones are deleted after the next download.",
+            text = "Per project. Older ones are deleted.",
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(1, 3, 5).forEach { count ->

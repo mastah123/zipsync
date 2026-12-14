@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.28.2] - 2026-12-14
+
+### Changed
+- Settings wording is shorter. Pages no longer repeat their title on the card, and the descriptions for permissions, token, builds and downloads, app lock and backup are trimmed. "Ask for fingerprint or screen lock" is now "App lock", "Back up projects" is "Export projects" and "Restore from a backup" is "Import projects".
+
 ## [0.28.1] - 2026-12-14
 
 ### Changed

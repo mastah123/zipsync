@@ -31,7 +31,7 @@ import com.zipsync.app.ui.common.SectionCard
 
 /** All permissions in one place, each with its state and where to switch it on. */
 @Composable
-fun PermissionsCard(model: AppViewModel) {
+fun PermissionsCard(model: AppViewModel, titled: Boolean = false) {
     val context = LocalContext.current
     fun openNotificationSettings() {
         context.startActivity(
@@ -51,23 +51,23 @@ fun PermissionsCard(model: AppViewModel) {
         if (!granted) openNotificationSettings()
     }
 
-    SectionCard("Permissions") {
+    SectionCard(if (titled) "Permissions" else null) {
         PermissionRow(
             title = "All files access",
             allowed = model.fileAccess,
-            hint = "Needed to clone and update project folders. Tap Allow, then switch on \"Allow access to manage all files\".",
+            hint = "Needed to clone and update project folders.",
             onClick = { FileAccess.openSettings(context) },
         )
         PermissionRow(
             title = "Install apps",
             allowed = model.installApps,
-            hint = "Lets ZipSync open Android's installer for downloaded APKs. Tap Allow, then switch on \"Allow from this source\".",
+            hint = "Needed to open downloaded APKs in the installer.",
             onClick = ::openInstallSettings,
         )
         PermissionRow(
             title = "Notifications",
             allowed = model.notifications,
-            hint = "Optional. Get told when a build passes, fails or is ready to install.",
+            hint = "Optional. Build results and install alerts.",
             onClick = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     request.launch(Manifest.permission.POST_NOTIFICATIONS)
