@@ -71,7 +71,11 @@ fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: Buil
             )
         } else {
             BuildBanner(record)
-            if (record.state.active) LoadingBar(sentence(record.state) + "…")
+            if (record.state == BuildState.DOWNLOADING && record.downloadTotal > 0) {
+                DownloadBar(record) { builds.cancelDownload(project.id) }
+            } else if (record.state.active) {
+                LoadingBar(sentence(record.state) + "…")
+            }
             record.note?.let { Text(it) }
             if (record.state == BuildState.FAILED) FailureView(model, record, busy)
             RunTimeline(record)

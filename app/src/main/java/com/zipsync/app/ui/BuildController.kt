@@ -74,6 +74,8 @@ class BuildController(
         watch(project, sha)
     }
 
+    fun cancelDownload(projectId: String) = BuildHub.requestCancel(projectId)
+
     fun redownload(record: BuildRecord) =
         restart(record.copy(state = BuildState.WAITING, apks = emptyList(), downloadPending = false, note = null))
 

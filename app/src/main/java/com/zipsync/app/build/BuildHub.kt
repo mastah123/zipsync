@@ -33,6 +33,15 @@ object BuildHub {
 
     fun record(projectId: String): BuildRecord? = state.value[projectId]
 
+    private val cancels = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** Asks the watch of [projectId] to stop its download. */
+    fun requestCancel(projectId: String) { cancels.add(projectId) }
+
+    fun cancelRequested(projectId: String) = projectId in cancels
+
+    fun clearCancel(projectId: String) { cancels.remove(projectId) }
+
     @Synchronized
     fun put(record: BuildRecord) {
         save(state.value + (record.projectId to record))

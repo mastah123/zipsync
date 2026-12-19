@@ -11,6 +11,8 @@ import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.io.IOException
 
+private class DownloadCancelled : IOException("Download cancelled.")
+
 /** Follows one commit's workflow runs, then collects either the error log or the artifacts. */
 class BuildWatcher(
     private val api: ActionsSource,
@@ -23,6 +25,9 @@ class BuildWatcher(
     private val keepBuilds: () -> Int = { ApkHistory.KEEP },
     /** The file types to keep from an artifact: "apk" for Android, "exe" and "msi" for Windows. */
     private val extensions: List<String> = listOf("apk"),
+    private val artifactMode: () -> ArtifactMode = { ArtifactMode.SIGNED },
+    /** True when the person asked to stop the download in progress. */
+    private val cancelled: () -> Boolean = { false },
 ) {
     suspend fun watch(start: BuildRecord): BuildRecord {
         var record = start
@@ -112,7 +117,9 @@ class BuildWatcher(
 
     private fun collect(record: BuildRecord): BuildRecord {
         return try {
-            val artifacts = record.runs.flatMap { api.artifacts(it.id) }.filterNot { it.expired }
+            val all = record.runs.flatMap { api.artifacts(it.id) }.filterNot { it.expired }
+            val selection = artifactMode().select(all)
+            val artifacts = selection.artifacts
             val record = record.copy(sizeBytes = artifacts.sumOf { it.size })
             when {
                 artifacts.isEmpty() -> finish(record.copy(state = BuildState.PASSED, note = "The build has no artifacts."))
@@ -123,7 +130,7 @@ class BuildWatcher(
                         note = "Waiting for Wi-Fi (${ByteSize.format(artifacts.sumOf { it.size })}).",
                     ),
                 )
-                else -> download(record, artifacts)
+                else -> download(record, artifacts, selection.note)
             }
         } catch (e: CancellationException) {
             throw e
@@ -132,18 +139,35 @@ class BuildWatcher(
         }
     }
 
-    private fun download(record: BuildRecord, artifacts: List<ArtifactInfo>): BuildRecord {
-        publish(record.copy(state = BuildState.DOWNLOADING, downloadPending = false))
+    private fun download(record: BuildRecord, artifacts: List<ArtifactInfo>, selectionNote: String?): BuildRecord {
+        val total = artifacts.sumOf { it.size }
+        publish(record.copy(state = BuildState.DOWNLOADING, downloadPending = false, downloadedBytes = 0, downloadTotal = total))
         val home = File(filesDir, "artifacts/${record.projectId}")
         val target = File(home, "${record.sha.take(7)}-${record.startedAt}")
         target.deleteRecursively()
         target.mkdirs()
+        var done = 0L
+        var lastShown = 0L
         val apks = try {
             artifacts.flatMap { artifact ->
+                val base = done
                 val zip = File(target, "${artifact.id}.zip")
-                api.downloadArtifact(artifact.id, zip)
-                ArtifactUnpacker.unpack(zip, File(target, artifact.id.toString()), extensions).also { zip.delete() }
+                api.downloadArtifact(artifact.id, zip) { bytes ->
+                    if (cancelled()) throw DownloadCancelled()
+                    done = base + bytes
+                    val time = now()
+                    if (time - lastShown >= PROGRESS_EVERY) {
+                        lastShown = time
+                        publish(record.copy(state = BuildState.DOWNLOADING, downloadedBytes = done, downloadTotal = total))
+                    }
+                }
+                done = base + artifact.size
+                val folder = if (ArtifactMode.isDebug(artifact.name)) "${artifact.id}-debug" else artifact.id.toString()
+                ArtifactUnpacker.unpack(zip, File(target, folder), extensions).also { zip.delete() }
             }
+        } catch (e: DownloadCancelled) {
+            target.deleteRecursively()
+            return finish(record.copy(state = BuildState.PASSED, downloadPending = true, downloadedBytes = 0, downloadTotal = 0, note = "Download cancelled."))
         } catch (e: Exception) {
             target.deleteRecursively()
             throw e
@@ -155,7 +179,9 @@ class BuildWatcher(
                 downloadPending = false,
                 apks = apks.map { it.path },
                 sizeBytes = apks.sumOf { it.length() }.takeIf { it > 0 } ?: record.sizeBytes,
-                note = if (apks.isEmpty()) "The artifacts contain no ${extensions.joinToString("/") { ".$it" }} file." else null,
+                downloadedBytes = 0,
+                downloadTotal = 0,
+                note = if (apks.isEmpty()) "The artifacts contain no ${extensions.joinToString("/") { ".$it" }} file." else selectionNote,
                 prompted = false,
             ),
         )
@@ -177,5 +203,6 @@ class BuildWatcher(
         const val NO_RUN_AFTER = 180_000L
         const val GIVE_UP_AFTER = 3_600_000L
         const val MAX_FAILURES = 12
+        const val PROGRESS_EVERY = 400L
     }
 }

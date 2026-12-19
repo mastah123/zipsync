@@ -6,6 +6,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
+import com.zipsync.app.build.ArtifactMode
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
@@ -45,6 +46,20 @@ fun DownloadCard(model: AppViewModel) {
             text = "Buzz when a push finishes; buzz and tone when a build finishes.",
             modifier = Modifier.toggleable(model.feedback, role = Role.Switch) { model.chooseFeedback(it) },
         ) { Switch(checked = model.feedback, onCheckedChange = null) }
+        SettingRow(
+            icon = Icons.Default.Build,
+            title = "Artifacts to download",
+            text = "Debug means the artifact name contains \"debug\".",
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ArtifactMode.entries.forEach { mode ->
+                FilterChip(
+                    selected = model.artifactMode == mode,
+                    onClick = { model.chooseArtifactMode(mode) },
+                    label = { Text(mode.label) },
+                )
+            }
+        }
         SettingRow(
             icon = Icons.Default.Delete,
             title = "Keep recent builds",

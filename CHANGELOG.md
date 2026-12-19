@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.30.0] - 2026-12-20
+
+### Added
+- Download progress: the Build pop-up shows a bar with percent and size (for example "12.4 MB of 40.1 MB · 31%") and a Cancel button. The build notification shows the same bar and a Cancel action.
+- Setting "Artifacts to download" (Builds and downloads): Signed only (default), Debug only or Both. An artifact counts as debug when its name contains "debug". If the choice matches nothing, ZipSync downloads what exists and says so. With Both, signed files are listed first, and debug files are labelled "Debug".
+- Cancelling a download keeps the build result and shows "Download now" to try again.
+
 ## [0.29.0] - 2026-12-19
 
 ### Added

@@ -45,13 +45,14 @@ fun ApkCard(record: BuildRecord, path: String, installed: Boolean, busy: Boolean
     val context = LocalContext.current
     val file = File(path)
     val size = ByteSize.format(file.length())
+    val debug = if (com.zipsync.app.build.ArtifactMode.isDebugPath(path)) "Debug · " else ""
     val version = if (record.packageName != null && record.versionName != null) " · ${record.versionName} (code ${record.versionCode})" else ""
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
                 Text(file.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    "$size$version",
+                    "$debug$size$version",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

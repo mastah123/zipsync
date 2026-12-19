@@ -26,6 +26,11 @@ class AppStore(context: Context) {
         get() = prefs.getInt(KEY_KEEP, 3).coerceIn(1, 10)
         set(value) = prefs.edit().putInt(KEY_KEEP, value.coerceIn(1, 10)).apply()
 
+    /** Which artifacts to download: "signed", "debug" or "both". */
+    var artifactMode: String
+        get() = prefs.getString(KEY_ARTIFACTS, "signed") ?: "signed"
+        set(value) = prefs.edit().putString(KEY_ARTIFACTS, value).apply()
+
     /** Pick up interrupted builds, pushes and downloads by itself when the network returns. */
     var autoRecheck: Boolean
         get() = prefs.getBoolean(KEY_RECHECK, true)
@@ -105,6 +110,7 @@ class AppStore(context: Context) {
         const val KEY_OPENED = "openedAt"
         const val KEY_RERUN = "autoRerun"
         const val KEY_KEEP = "keepBuilds"
+        const val KEY_ARTIFACTS = "artifactMode"
         const val KEY_RECHECK = "autoRecheck"
         const val KEY_FEEDBACK = "feedback"
         const val KEY_FIRST_IMPORT = "firstImportDone"

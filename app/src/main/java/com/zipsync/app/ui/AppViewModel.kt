@@ -82,6 +82,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var keepBuilds by mutableStateOf(store.keepBuilds)
         private set
+    var artifactMode by mutableStateOf(com.zipsync.app.build.ArtifactMode.of(store.artifactMode))
+        private set
     var autoRerun by mutableStateOf(store.autoRerun)
         private set
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
@@ -242,6 +244,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun installAllowed() = getApplication<Application>().packageManager.canRequestPackageInstalls()
+
+    fun chooseArtifactMode(mode: com.zipsync.app.build.ArtifactMode) {
+        store.artifactMode = mode.id
+        artifactMode = mode
+    }
 
     fun chooseKeepBuilds(count: Int) {
         store.keepBuilds = count

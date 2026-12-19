@@ -42,6 +42,7 @@ class BuildWatchService : Service() {
     private fun watch(projectId: String) {
         val record = BuildHub.record(projectId) ?: return
         if (!record.state.active) return
+        BuildHub.clearCancel(projectId)
         val running = jobs[projectId]
         if (running != null && running.first.sameWatch(record) && running.second.isActive) return
         running?.second?.cancel()
@@ -55,11 +56,13 @@ class BuildWatchService : Service() {
             api = ActionsApi(token, record.owner, record.repo),
             filesDir = filesDir,
             canDownload = { NetworkPolicy.canDownload(this, it) },
-            publish = BuildHub::update,
+            publish = { updated -> BuildHub.update(updated); refresh(updated) },
             autoRerun = { AppStore(this).autoRerun },
             keepBuilds = { AppStore(this).keepBuilds },
             extensions = AppStore(this).loadLibrary().find(record.projectId)
                 ?.let { ProjectKind.resolve(it.settings.kind, File(it.folder)).extensions } ?: listOf("apk"),
+            artifactMode = { ArtifactMode.of(AppStore(this).artifactMode) },
+            cancelled = { BuildHub.cancelRequested(projectId) },
         )
         val job = scope.launch(Dispatchers.IO) {
             val result = watcher.watch(record)
@@ -80,6 +83,14 @@ class BuildWatchService : Service() {
                 stopWhenIdle()
             }
         }
+    }
+
+    /** Shows download progress in the ongoing notification, and puts the plain text back afterwards. */
+    private fun refresh(record: BuildRecord) {
+        if (jobs.isEmpty()) return
+        val downloading = record.takeIf { it.state == BuildState.DOWNLOADING && it.downloadTotal > 0 }
+        getSystemService(NotificationManager::class.java)
+            .notify(BuildNotifications.WATCH_ID, BuildNotifications.watching(this, jobs.size, downloading))
     }
 
     private fun stopWhenIdle() {

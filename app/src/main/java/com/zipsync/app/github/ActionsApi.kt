@@ -12,6 +12,10 @@ interface ActionsSource {
     fun artifacts(runId: Long): List<ArtifactInfo>
     fun downloadLog(jobId: Long, target: File)
     fun downloadArtifact(artifactId: Long, target: File)
+
+    /** Same, reporting the bytes received so far. The callback may throw to stop the download. */
+    fun downloadArtifact(artifactId: Long, target: File, onBytes: (Long) -> Unit) = downloadArtifact(artifactId, target)
+
     fun rerunFailed(runId: Long) {}
 }
 
@@ -29,8 +33,10 @@ class ActionsApi(token: String, owner: String, repo: String) : ActionsSource {
     override fun downloadLog(jobId: Long, target: File) =
         http.download("$base/jobs/$jobId/logs", target, 30L * 1024 * 1024)
 
-    override fun downloadArtifact(artifactId: Long, target: File) =
-        http.download("$base/artifacts/$artifactId/zip", target, 1024L * 1024 * 1024)
+    override fun downloadArtifact(artifactId: Long, target: File) = downloadArtifact(artifactId, target) {}
+
+    override fun downloadArtifact(artifactId: Long, target: File, onBytes: (Long) -> Unit) =
+        http.download("$base/artifacts/$artifactId/zip", target, 1024L * 1024 * 1024, onBytes)
 
     override fun rerunFailed(runId: Long) { http.post("$base/runs/$runId/rerun-failed-jobs") }
 }

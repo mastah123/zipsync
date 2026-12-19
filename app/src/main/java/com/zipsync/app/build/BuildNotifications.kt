@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.zipsync.app.MainActivity
 import com.zipsync.app.R
+import com.zipsync.app.model.ByteSize
 import com.zipsync.app.share.IntentReader
 
 object BuildNotifications {
@@ -25,13 +26,30 @@ object BuildNotifications {
         )
     }
 
-    fun watching(context: Context, count: Int): Notification =
-        NotificationCompat.Builder(context, WATCH)
+    fun watching(context: Context, count: Int, download: BuildRecord? = null): Notification {
+        val builder = NotificationCompat.Builder(context, WATCH)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (count > 1) "Watching $count builds" else "Watching build")
             .setOngoing(true)
-            .setContentIntent(open(context, null))
-            .build()
+            .setOnlyAlertOnce(true)
+        if (download == null) {
+            builder.setContentTitle(if (count > 1) "Watching $count builds" else "Watching build")
+                .setContentIntent(open(context, null))
+        } else {
+            val percent = (download.downloadedBytes * 100 / download.downloadTotal).toInt().coerceIn(0, 100)
+            builder.setContentTitle("Downloading ${download.projectName}")
+                .setContentText("${ByteSize.format(download.downloadedBytes)} of ${ByteSize.format(download.downloadTotal)} · $percent%")
+                .setProgress(100, percent, false)
+                .setContentIntent(open(context, download.projectId))
+                .addAction(0, "Cancel", cancelDownload(context, download.projectId))
+        }
+        return builder.build()
+    }
+
+    private fun cancelDownload(context: Context, projectId: String): PendingIntent = PendingIntent.getBroadcast(
+        context, projectId.hashCode() + 1,
+        Intent(context, CancelDownloadReceiver::class.java).putExtra(IntentReader.EXTRA_PROJECT, projectId),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     fun result(context: Context, record: BuildRecord) {
         val firstError = record.failure?.errorLines?.firstOrNull { it.isNotBlank() }?.trim()

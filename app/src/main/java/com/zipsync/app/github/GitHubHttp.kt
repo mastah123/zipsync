@@ -26,7 +26,7 @@ class GitHubHttp(private val token: String) {
     fun delete(path: String) = request("DELETE", path) { }
 
     /** Downloads logs or artifacts. GitHub answers with a redirect to a signed storage address. */
-    fun download(path: String, target: File, maxBytes: Long) {
+    fun download(path: String, target: File, maxBytes: Long, onBytes: (Long) -> Unit = {}) {
         val location = request("GET", path, redirects = true) { it.getHeaderField("Location") }
             ?: throw IOException("GitHub did not provide a download address.")
         val connection = URI(location).toURL().openConnection() as HttpURLConnection
@@ -45,6 +45,7 @@ class GitHubHttp(private val token: String) {
                         total += count
                         if (total > maxBytes) throw IOException("Download is too large.")
                         output.write(buffer, 0, count)
+                        onBytes(total)
                     }
                 }
             }

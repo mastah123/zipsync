@@ -299,3 +299,10 @@
 - [ ] Create a new empty repository on GitHub (it says "main"), add it as a project: it saves, History shows "master", and the first push creates master on GitHub.
 - [ ] A repository that already has commits on "main" still uses "main".
 - [ ] An empty local clone that is on "main" is moved to "master" when added.
+
+## 0.30.0
+- [ ] Push a build with an artifact of a few MB or more: the Build pop-up shows a progress bar with "x MB of y MB · n%" that moves, then the APK card appears.
+- [ ] While downloading, the ongoing notification shows the same bar, and its Cancel button stops the download.
+- [ ] Cancel in the pop-up: the build stays "passed", the note says "Download cancelled.", no APK is listed, and "Download now" downloads it again.
+- [ ] Settings > Builds and downloads > Artifacts to download: Signed only, Debug only, Both. With a workflow that uploads two artifacts (one named with "debug"), each choice downloads the right ones; Both lists the signed APK first and labels the other "Debug".
+- [ ] Signed only with a build that only has a debug artifact downloads it and says "No signed artifact in this build, so the debug one was downloaded."
