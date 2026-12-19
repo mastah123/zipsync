@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,12 +46,13 @@ fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () ->
     val root = remember { File(FileAccess.root) }
     var current by remember { mutableStateOf(File(start).takeIf { start.isNotBlank() && it.isDirectory } ?: root) }
     var creating by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     val children by produceState<List<File>?>(null, current) {
         value = null
         value = withContext(Dispatchers.IO) { Folders.children(current) }
     }
 
+    LaunchedEffect(current) { error = null }
     val inner = MaterialTheme.colorScheme.surfaceContainerHighest
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -85,7 +87,7 @@ fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () ->
                         }
                     }
                 }
-                if (failed) Text("Couldn't create that folder.", color = MaterialTheme.colorScheme.error)
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
@@ -98,8 +100,9 @@ fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () ->
             title = "New folder",
             value = "",
             onSave = { name ->
-                val created = Folders.create(current, name)
-                if (created == null) failed = true else { current = created; failed = false }
+                val problem = Folders.problem(current, name)
+                val created = if (problem == null) Folders.create(current, name) else null
+                if (created == null) error = problem ?: "Couldn't create that folder." else { current = created; error = null }
             },
             onDismiss = { creating = false },
         )

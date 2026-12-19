@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.28.5] - 2026-12-19
+
+### Fixed
+- The New folder pop-up now says "Folder already exists." (or "Enter a name." / "That name can't be used.") instead of a generic failure. The message clears when you open another folder.
+
 ## [0.28.4] - 2026-12-14
 
 ### Fixed

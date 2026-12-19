@@ -291,3 +291,6 @@
 - [ ] Clone a repository, rename its branch on GitHub (main to master), then add the project with that folder: it saves and the History tab shows "master".
 - [ ] An empty clone on "main" for a repository whose branch is "master" saves and pushes to master.
 - [ ] A clone with uncommitted files, or commits not on GitHub, still refuses with a message saying why.
+
+## 0.28.5
+- [ ] In the folder picker, New folder with a name that already exists shows "Folder already exists." and creates nothing; an empty name shows "Enter a name."; a name with / or ? shows "That name can't be used."; a new name creates and opens the folder. Opening another folder clears the message.
