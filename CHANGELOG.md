@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.29.0] - 2026-12-19
+
+### Added
+- A repository with no commits yet now starts on "master" instead of GitHub's "main", so the first commit and push go to master. An empty clone that was on "main" is moved to "master". Repositories that already have commits keep their own branch.
+
 ## [0.28.5] - 2026-12-19
 
 ### Fixed

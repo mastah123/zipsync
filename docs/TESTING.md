@@ -294,3 +294,8 @@
 
 ## 0.28.5
 - [ ] In the folder picker, New folder with a name that already exists shows "Folder already exists." and creates nothing; an empty name shows "Enter a name."; a name with / or ? shows "That name can't be used."; a new name creates and opens the folder. Opening another folder clears the message.
+
+## 0.29.0
+- [ ] Create a new empty repository on GitHub (it says "main"), add it as a project: it saves, History shows "master", and the first push creates master on GitHub.
+- [ ] A repository that already has commits on "main" still uses "main".
+- [ ] An empty local clone that is on "main" is moved to "master" when added.

@@ -17,17 +17,41 @@ import java.nio.file.attribute.BasicFileAttributes
 class RepoException(message: String) : Exception(message)
 
 class RepoManager(private val token: String?) {
+    companion object {
+        const val FIRST_BRANCH = "master"
+    }
+
 
     private fun credentials() = GitAccess.credentials(token)
 
-    /** Uses an existing clone as is, or clones into an empty folder. */
-    fun prepare(url: String, branch: String, folder: File, monitor: ProgressMonitor) {
-        when {
-            File(folder, Constants.DOT_GIT).isDirectory -> verify(url, branch, folder)
-            !folder.exists() || isEmptyDirectory(folder) -> cloneInto(url, branch, folder, monitor)
+    /**
+     * Uses an existing clone as is, or clones into an empty folder. Returns the branch to use:
+     * a repository with no commits yet starts on [FIRST_BRANCH], whatever GitHub's default says.
+     */
+    fun prepare(url: String, branch: String, folder: File, monitor: ProgressMonitor): String {
+        return when {
+            File(folder, Constants.DOT_GIT).isDirectory -> {
+                val target = if (isUnborn(folder) && remoteBranches(url).isEmpty()) FIRST_BRANCH else branch
+                verify(url, target, folder)
+                target
+            }
+            !folder.exists() || isEmptyDirectory(folder) -> {
+                val target = if (remoteBranches(url).isEmpty()) FIRST_BRANCH else branch
+                cloneInto(url, target, folder, monitor)
+                target
+            }
             else -> throw RepoException("The folder is not empty and is not a Git clone. Choose another folder.")
         }
     }
+
+    private fun isUnborn(folder: File): Boolean = GitAccess.open(folder).use { it.repository.resolve(Constants.HEAD) == null }
+
+    private fun remoteBranches(url: String): List<String> = Git.lsRemoteRepository()
+        .setRemote(url)
+        .setHeads(true)
+        .setCredentialsProvider(credentials())
+        .call()
+        .map { Repository.shortenRefName(it.name) }
 
     fun status(folder: File): RepoStatus = GitAccess.open(folder).use { git ->
         val repository = git.repository
@@ -70,12 +94,7 @@ class RepoManager(private val token: String?) {
     }
 
     private fun cloneInto(url: String, branch: String, folder: File, monitor: ProgressMonitor) {
-        val remoteBranches = Git.lsRemoteRepository()
-            .setRemote(url)
-            .setHeads(true)
-            .setCredentialsProvider(credentials())
-            .call()
-            .map { Repository.shortenRefName(it.name) }
+        val remoteBranches = remoteBranches(url)
         if (remoteBranches.isNotEmpty() && branch !in remoteBranches) {
             throw RepoException(
                 "Branch \"$branch\" was not found. Available: ${remoteBranches.take(10).joinToString()}",

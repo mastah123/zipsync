@@ -141,12 +141,12 @@ class FormController(
         progress = "Checking repository…"
         scope.launch {
             try {
-                withContext(Dispatchers.IO) {
+                val branch = withContext(Dispatchers.IO) {
                     val monitor = CloneProgress(flag::get) { progress = it }
                     RepoManager(current).prepare(url, project.branch, File(project.folder), monitor)
                 }
                 busy = false
-                onSaved(project.copy(repoUrl = url, settings = parsed))
+                onSaved(project.copy(repoUrl = url, branch = branch, settings = parsed))
             } catch (e: Exception) {
                 error = ErrorText.describe(e, current)
             } finally {
