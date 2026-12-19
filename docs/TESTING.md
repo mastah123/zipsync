@@ -306,3 +306,8 @@
 - [ ] Cancel in the pop-up: the build stays "passed", the note says "Download cancelled.", no APK is listed, and "Download now" downloads it again.
 - [ ] Settings > Builds and downloads > Artifacts to download: Signed only, Debug only, Both. With a workflow that uploads two artifacts (one named with "debug"), each choice downloads the right ones; Both lists the signed APK first and labels the other "Debug".
 - [ ] Signed only with a build that only has a debug artifact downloads it and says "No signed artifact in this build, so the debug one was downloaded."
+
+## 0.31.0
+- [ ] Light theme: cream background, white cards, lavender buttons and switches. Dark theme: deep purple-black background, lighter purple cards, soft lavender accent. Check Projects, Active, History, Build, Settings and the pop-ups for unreadable text.
+- [ ] Settings has no sun/moon icon in the top bar; the Theme row still switches System, Light and Dark.
+- [ ] A zip containing commit_message.txt (lowercase) uses its text as the commit message and does not commit the file.

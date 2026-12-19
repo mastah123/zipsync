@@ -2,6 +2,15 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.31.0] - 2026-12-20
+
+### Changed
+- New colors from the MochiManager palette: cream background with white cards and lavender accents in light mode, deep purple-black with soft lavender in dark mode.
+- Removed the light/dark icon from Settings. Use the Theme row (System, Light, Dark).
+
+### Fixed
+- The commit message file is found in any letter case (commit_message.txt works like COMMIT_MESSAGE.txt).
+
 ## [0.30.0] - 2026-12-20
 
 ### Added

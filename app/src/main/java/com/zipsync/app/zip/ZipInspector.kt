@@ -8,6 +8,10 @@ import java.util.zip.ZipFile
 /** Validates a zip completely before anything in a project is touched. */
 object ZipInspector {
     const val MESSAGE_FILE = "COMMIT_MESSAGE.txt"
+
+    /** The message file is recognised in any letter case, such as commit_message.txt. */
+    fun isMessageFile(path: String) = path.equals(MESSAGE_FILE, ignoreCase = true)
+
     private const val MAX_ENTRIES = 20_000
     private const val MAX_FILE = 100L * 1024 * 1024
     private const val MAX_TOTAL = 600L * 1024 * 1024
@@ -32,7 +36,7 @@ object ZipInspector {
                 emptySet()
             } else {
                 val wrapper = wrapperFolder(names)
-                names.map { it.removePrefix(wrapper) }.filterNot { it == MESSAGE_FILE }.toSet()
+                names.map { it.removePrefix(wrapper) }.filterNot(::isMessageFile).toSet()
             }
         }
     }.getOrDefault(emptySet())
@@ -59,11 +63,11 @@ object ZipInspector {
         }
         checkClashes(items.map { it.path })
 
-        val message = items.firstOrNull { it.path == MESSAGE_FILE }?.let { item ->
+        val message = items.firstOrNull { isMessageFile(it.path) }?.let { item ->
             zip.getInputStream(zip.getEntry(item.entryName)).use { it.readBytes() }
                 .decodeToString().trim().take(5_000).ifBlank { null }
         }
-        val project = items.filterNot { it.path == MESSAGE_FILE }
+        val project = items.filterNot { isMessageFile(it.path) }
         if (project.isEmpty()) throw ZipRejected("The zip contains no project files.")
         return ZipContents(project, message)
     }

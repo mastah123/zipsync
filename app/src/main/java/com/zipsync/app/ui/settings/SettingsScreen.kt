@@ -37,13 +37,6 @@ fun SettingsScreen(model: AppViewModel) {
         "Settings",
         onBack = if (model.incoming.pending != null) model::back else null,
         bottomBar = { MainNavigation(model) },
-        actions = {
-            // Tapping switches straight between light and dark.
-            val dark = isDarkTheme(model.themeMode)
-            IconButton(onClick = { model.chooseTheme(if (dark) ThemeMode.LIGHT else ThemeMode.DARK) }) {
-                Icon(if (dark) SunIcon else MoonIcon, contentDescription = if (dark) "Switch to light theme" else "Switch to dark theme")
-            }
-        },
     ) {
         val open = { page: SettingsPage -> model.show(Screen.SettingsPage(page)) }
         val missing = listOf(model.fileAccess, model.installApps).count { !it }
