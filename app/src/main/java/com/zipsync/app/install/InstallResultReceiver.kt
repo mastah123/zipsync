@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import com.zipsync.app.build.ApkCleaner
+import com.zipsync.app.build.BuildHub
 import com.zipsync.app.build.BuildNotifications
 import com.zipsync.app.share.IntentReader
 
@@ -19,8 +21,14 @@ class InstallResultReceiver : BroadcastReceiver() {
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
         when (status) {
             InstallStatusText.PENDING_USER_ACTION -> askToConfirm(context, intent, projectId, name)
-            InstallStatusText.SUCCESS ->
+            InstallStatusText.SUCCESS -> {
+                // An automatic update cleans up after itself: the APK is deleted without asking.
+                BuildHub.record(projectId)?.let { record ->
+                    ApkCleaner.deleteFiles(record.apks)
+                    BuildHub.change(projectId) { it.copy(apks = emptyList(), deleteAsked = true, prompted = true) }
+                }
                 BuildNotifications.stage(context, projectId, name, if (version.isBlank()) "Updated" else "Updated to $version", ongoing = false)
+            }
             else -> AutoInstaller.fail(context, projectId, name, InstallStatusText.failure(status, message))
         }
     }

@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.32.2] - 2026-12-21
+
+### Changed
+- Auto update now cleans up after itself: once Android reports the app updated, the downloaded APK is deleted without asking.
+- An automatic update no longer opens ZipSync's own pop-ups ("Ready to install", "App installed", "Back from the installer"). The notification (Installing…, Updated to <version>) tells you how it went. If it fails, the "Ready to install" pop-up comes back.
+
 ## [0.32.1] - 2026-12-21
 
 ### Fixed

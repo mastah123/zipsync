@@ -323,3 +323,9 @@
 
 ## 0.32.1
 - [ ] Switch on "Update automatically after a build", save, reopen Import settings: it is still on. Restart the app: still on. Export and import a backup: still on.
+
+## 0.32.2
+- [ ] With Auto update on and ZipSync open, a passing build shows no "Ready to install" pop-up; the notification goes Installing…, Updated to <version>, and the project's APK card disappears (APK deleted).
+- [ ] No "App installed" or "Back from the installer" pop-up appears after an automatic update, including when Android asked you to confirm.
+- [ ] A failed automatic update (different signing key) brings back the "Ready to install" pop-up with the APK still there.
+- [ ] With Auto update off, the old pop-ups behave as before.

@@ -35,7 +35,7 @@ object AutoInstaller {
         }
         val label = version.name?.let { "${record.projectName} $it" } ?: record.projectName
         BuildNotifications.stage(context, record.projectId, record.projectName, "Installing…", ongoing = true)
-        BuildHub.change(record.projectId) { it.copy(installRequested = true, prompted = true) }
+        BuildHub.change(record.projectId) { it.copy(installRequested = true, prompted = true, deleteAsked = true) }
         try {
             commit(context, file, version.packageName, record, version.name ?: "")
         } catch (e: Exception) {
@@ -70,7 +70,7 @@ object AutoInstaller {
 
     /** Reports the failure and lets the usual "Ready to install" pop-up come back. */
     fun fail(context: Context, projectId: String, name: String, reason: String) {
-        BuildHub.change(projectId) { it.copy(prompted = false) }
+        BuildHub.change(projectId) { it.copy(prompted = false, deleteAsked = false) }
         BuildNotifications.stage(context, projectId, name, "Update failed. $reason", ongoing = false, always = true)
     }
 }

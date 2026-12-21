@@ -57,7 +57,7 @@ class BuildWatchService : Service() {
             api = ActionsApi(token, record.owner, record.repo),
             filesDir = filesDir,
             canDownload = { NetworkPolicy.canDownload(this, it) },
-            publish = { updated -> BuildHub.update(updated); refresh(updated) },
+            publish = { updated -> BuildHub.update(withoutPrompt(updated)); refresh(updated) },
             autoRerun = { AppStore(this).autoRerun },
             keepBuilds = { AppStore(this).keepBuilds },
             extensions = AppStore(this).loadLibrary().find(record.projectId)
@@ -90,6 +90,13 @@ class BuildWatchService : Service() {
                 stopWhenIdle()
             }
         }
+    }
+
+    /** A build that updates the app by itself must not open the "Ready to install" pop-up first. */
+    private fun withoutPrompt(record: BuildRecord): BuildRecord {
+        val auto = record.state == BuildState.PASSED && record.apks.any { ProjectKind.isApk(it) } &&
+            AppStore(this).loadLibrary().find(record.projectId)?.settings?.autoUpdate == true
+        return if (auto) record.copy(prompted = true, deleteAsked = true) else record
     }
 
     /** Shows download progress in the ongoing notification, and puts the plain text back afterwards. */
