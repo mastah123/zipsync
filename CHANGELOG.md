@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.33.0] - 2026-12-21
+
+### Changed
+- Choosing Auto commit (or Manual commit) in the Import menu is now saved for the project and stays until you pick the other one. Before, it only applied to the zip that was open. New zips follow the saved mode, and it matches the Commit mode chips in Import settings.
+- The "Tap to confirm the update" notification is now optional, with a switch "Alert to confirm updates" in Builds and downloads, off by default. When it is off, ZipSync only tries to open Android's confirm screen.
+
 ## [0.32.2] - 2026-12-21
 
 ### Changed

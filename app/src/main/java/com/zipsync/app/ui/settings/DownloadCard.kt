@@ -42,6 +42,12 @@ fun DownloadCard(model: AppViewModel) {
         ) { Switch(checked = model.autoRecheck, onCheckedChange = null) }
         SettingRow(
             icon = Icons.Default.Info,
+            title = "Alert to confirm updates",
+            text = "When Android needs a tap to finish an automatic update.",
+            modifier = Modifier.toggleable(model.confirmAlert, role = Role.Switch) { model.chooseConfirmAlert(it) },
+        ) { Switch(checked = model.confirmAlert, onCheckedChange = null) }
+        SettingRow(
+            icon = Icons.Default.Info,
             title = "Vibration and sound",
             text = "Buzz when a push finishes; buzz and tone when a build finishes.",
             modifier = Modifier.toggleable(model.feedback, role = Role.Switch) { model.chooseFeedback(it) },

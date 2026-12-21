@@ -20,8 +20,6 @@ import com.zipsync.app.zip.ZipInspector
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -35,7 +33,6 @@ class ImportController(
     private val identity: () -> GitIdentity,
 ) {
     private val sessions = mutableStateMapOf<String, ImportSession>()
-    private val countdowns = mutableMapOf<String, Job>()
 
     fun session(projectId: String): ImportSession? = sessions[projectId]
 
@@ -52,23 +49,14 @@ class ImportController(
     fun dismiss(projectId: String) {
         val session = sessions[projectId] ?: return
         if (session.busy) return
-        cancelCountdown(session)
         session.zip.file.delete()
         sessions.remove(projectId)
     }
-
-    fun cancelCountdown(session: ImportSession) {
-        countdowns.remove(session.projectId)?.cancel()
-        session.countdown = null
-    }
-
-    fun cancelCountdowns() = sessions.values.forEach(::cancelCountdown)
 
     fun publish(session: ImportSession) {
         if (session.dryRun) return
         val review = session.stage as? ImportStage.Review ?: return
         if (review.warnings.isNotEmpty() && !session.acknowledged) return
-        cancelCountdown(session)
         run(session, "Committing…") { target ->
             val typed = session.message.trim()
             val base = typed.ifEmpty { target.settings.defaultMessage }
@@ -131,25 +119,17 @@ class ImportController(
         session.message = plan.suggestedMessage.orEmpty()
         session.acknowledged = false
         session.stage = ImportStage.Review(plan, warnings)
-        if (mode == CommitMode.AUTO && warnings.isEmpty() && !session.dryRun) startCountdown(session)
+        if (mode == CommitMode.AUTO && warnings.isEmpty() && !session.dryRun) publishNow(session)
     }
 
-    /** Switches a zip that is waiting for review to Auto: pushes after the countdown unless there are warnings. */
+    /** Switches a zip that is waiting for review to Auto: commits and pushes at once unless there are warnings. */
     fun autoCommit(session: ImportSession) {
         val review = session.stage as? ImportStage.Review ?: return
-        if (review.warnings.isEmpty() && !session.dryRun && session.countdown == null) startCountdown(session)
+        if (review.warnings.isEmpty() && !session.dryRun) publishNow(session)
     }
 
-    private fun startCountdown(session: ImportSession) {
-        countdowns[session.projectId] = scope.launch {
-            for (second in COUNTDOWN downTo 1) {
-                session.countdown = second
-                delay(1_000)
-            }
-            countdowns.remove(session.projectId)
-            session.countdown = null
-            publish(session)
-        }
+    private fun publishNow(session: ImportSession) {
+        scope.launch { publish(session) }
     }
 
     private suspend fun push(session: ImportSession, target: Project) {
@@ -200,6 +180,5 @@ class ImportController(
     private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) { block() }
 
     private companion object {
-        const val COUNTDOWN = 5
     }
 }

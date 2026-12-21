@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import com.zipsync.app.build.ApkCleaner
+import com.zipsync.app.data.AppStore
 import com.zipsync.app.build.BuildHub
 import com.zipsync.app.build.BuildNotifications
 import com.zipsync.app.share.IntentReader
@@ -42,8 +43,12 @@ class InstallResultReceiver : BroadcastReceiver() {
             AutoInstaller.fail(context, projectId, name, "Android did not give a way to confirm.")
             return
         }
-        val tap = PendingIntent.getActivity(context, projectId.hashCode(), confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        BuildNotifications.stage(context, projectId, name, "Tap to confirm the update", ongoing = false, always = true, content = tap)
+        if (AppStore(context).confirmAlert) {
+            val tap = PendingIntent.getActivity(context, projectId.hashCode(), confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            BuildNotifications.stage(context, projectId, name, "Tap to confirm the update", ongoing = false, always = true, content = tap)
+        } else {
+            BuildNotifications.clear(context, projectId)
+        }
         runCatching { context.startActivity(confirm) }
     }
 }

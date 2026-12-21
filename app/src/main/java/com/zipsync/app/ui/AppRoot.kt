@@ -27,7 +27,6 @@ fun AppRoot(model: AppViewModel) {
     }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.lock.onStart() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        model.imports.cancelCountdowns()
         model.lock.onStop()
     }
 

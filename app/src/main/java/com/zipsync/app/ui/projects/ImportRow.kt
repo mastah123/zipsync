@@ -63,7 +63,6 @@ fun ImportRow(
         stage == null -> if (enabled) "Tap to choose a zip" else "Allow file access in Settings"
         stage is ImportStage.Working -> stage.step
         stage is ImportStage.Review -> when {
-            session?.countdown != null -> "Auto commit in ${session?.countdown} s"
             session?.dryRun == true -> "Preview ready · ${stage.plan.summary}"
             else -> "Ready to commit · ${stage.plan.summary}"
         }

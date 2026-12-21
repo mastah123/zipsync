@@ -75,6 +75,11 @@ object BuildNotifications {
         context.getSystemService(NotificationManager::class.java).notify(projectId, 2, notification)
     }
 
+    /** Removes the install progress notification of a project. */
+    fun clear(context: Context, projectId: String) {
+        context.getSystemService(NotificationManager::class.java).cancel(projectId, 2)
+    }
+
     fun result(context: Context, record: BuildRecord) {
         val firstError = record.failure?.errorLines?.firstOrNull { it.isNotBlank() }?.trim()
         val text = when {

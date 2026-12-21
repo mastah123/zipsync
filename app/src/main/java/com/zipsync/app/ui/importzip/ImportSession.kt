@@ -26,7 +26,6 @@ class ImportSession(
     var stage by mutableStateOf<ImportStage>(ImportStage.Working("Starting…"))
     var message by mutableStateOf("")
     var acknowledged by mutableStateOf(false)
-    var countdown by mutableStateOf<Int?>(null)
 
     /** True once this zip has been committed locally. */
     var committed = false

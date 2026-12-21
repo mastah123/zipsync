@@ -41,9 +41,9 @@ private const val PAGE = 100
 fun ReviewTop(model: AppViewModel, session: ImportSession, review: ImportStage.Review) {
     val plan = review.plan
     val detected = plan.suggestedMessage?.takeIf { it.isNotBlank() }
-    // Manual review only: with Auto the countdown is already running. Warnings must still be checked by hand.
+    // Manual review only: with Auto the push starts at once. Warnings must still be checked by hand.
     var askCommit by rememberSaveable(session.projectId, plan.treeId) {
-        mutableStateOf(detected != null && !session.dryRun && review.warnings.isEmpty() && session.countdown == null)
+        mutableStateOf(detected != null && !session.dryRun && review.warnings.isEmpty())
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -99,7 +99,7 @@ fun ReviewBody(model: AppViewModel, session: ImportSession, review: ImportStage.
             )
             OutlinedTextField(
                 value = session.message,
-                onValueChange = { model.imports.cancelCountdown(session); session.message = it },
+                onValueChange = { session.message = it },
                 label = { Text("Commit message") },
                 placeholder = { Text("Describe this update…") },
                 supportingText = { Text("Blank uses the project's default message.", style = MaterialTheme.typography.labelSmall) },
@@ -109,10 +109,7 @@ fun ReviewBody(model: AppViewModel, session: ImportSession, review: ImportStage.
             )
         }
         plan.changes.take(shown).forEach { change ->
-            ChangeRow(change) {
-                model.imports.cancelCountdown(session)
-                model.show(Screen.Diff(session.projectId, change.path))
-            }
+            ChangeRow(change) { model.show(Screen.Diff(session.projectId, change.path)) }
         }
         if (plan.changes.size > shown) {
             OutlinedButton(onClick = { shown += PAGE }) { Text("Show more (${plan.changes.size - shown})") }
@@ -120,18 +117,11 @@ fun ReviewBody(model: AppViewModel, session: ImportSession, review: ImportStage.
     }
 }
 
-/** The fixed bottom of the review: the auto-push countdown, or Close preview. Commit & Push sits beside the zip name. */
+/** The fixed bottom of the review: Close preview. Commit & Push sits beside the zip name. */
 @Composable
 fun ReviewActions(model: AppViewModel, session: ImportSession, review: ImportStage.Review) {
-    if (session.countdown == null && !session.dryRun) return
+    if (!session.dryRun) return
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val seconds = session.countdown
-        if (seconds != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Pushing automatically in $seconds s", Modifier.weight(1f))
-                OutlinedButton(onClick = { model.imports.cancelCountdown(session) }) { Text("Cancel auto push") }
-            }
-        }
         if (session.dryRun) {
             Button(onClick = { model.imports.dismiss(session.projectId) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Close preview")

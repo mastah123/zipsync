@@ -115,6 +115,7 @@ fun ProjectPanel(
             onTap = { if (session == null) picker.launch(ZIP_TYPES) else model.showSheet(project.id, SheetKind.IMPORT) },
             onMode = {
                 mode = it
+                model.chooseCommitMode(project.id, it)
                 if (it == com.zipsync.app.model.CommitMode.AUTO && session != null) model.imports.autoCommit(session)
             },
             onPreview = { preview = it },

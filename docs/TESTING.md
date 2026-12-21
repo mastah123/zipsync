@@ -329,3 +329,7 @@
 - [ ] No "App installed" or "Back from the installer" pop-up appears after an automatic update, including when Android asked you to confirm.
 - [ ] A failed automatic update (different signing key) brings back the "Ready to install" pop-up with the APK still there.
 - [ ] With Auto update off, the old pop-ups behave as before.
+
+## 0.33.0
+- [ ] Import menu > Auto commit, leave the project and come back, restart the app: Auto commit is still ticked and Import settings shows Auto. Share a new zip: it commits and pushes without asking. Choose Manual commit: it stays Manual.
+- [ ] Settings > Builds and downloads > "Alert to confirm updates" is off by default. Off: no "Tap to confirm" notification when Android asks for a tap. On: the notification appears.

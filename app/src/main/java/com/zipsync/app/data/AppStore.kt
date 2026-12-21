@@ -26,6 +26,11 @@ class AppStore(context: Context) {
         get() = prefs.getInt(KEY_KEEP, 3).coerceIn(1, 10)
         set(value) = prefs.edit().putInt(KEY_KEEP, value.coerceIn(1, 10)).apply()
 
+    /** Show a notification when Android needs a tap to confirm an automatic update. */
+    var confirmAlert: Boolean
+        get() = prefs.getBoolean(KEY_CONFIRM, false)
+        set(value) = prefs.edit().putBoolean(KEY_CONFIRM, value).apply()
+
     /** Which artifacts to download: "signed", "debug" or "both". */
     var artifactMode: String
         get() = prefs.getString(KEY_ARTIFACTS, "signed") ?: "signed"
@@ -110,6 +115,7 @@ class AppStore(context: Context) {
         const val KEY_OPENED = "openedAt"
         const val KEY_RERUN = "autoRerun"
         const val KEY_KEEP = "keepBuilds"
+        const val KEY_CONFIRM = "confirmAlert"
         const val KEY_ARTIFACTS = "artifactMode"
         const val KEY_RECHECK = "autoRecheck"
         const val KEY_FEEDBACK = "feedback"

@@ -69,6 +69,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val sortedProjects: List<com.zipsync.app.model.Project> get() = projectSort.apply(library.projects, openedAt)
     var themeMode by mutableStateOf(store.themeMode)
         private set
+    var confirmAlert by mutableStateOf(store.confirmAlert)
+        private set
     var autoRecheck by mutableStateOf(store.autoRecheck)
         private set
     /** Goes up each time the connection returns, so open screens can read their data again. */
@@ -248,6 +250,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun chooseArtifactMode(mode: com.zipsync.app.build.ArtifactMode) {
         store.artifactMode = mode.id
         artifactMode = mode
+    }
+
+    fun chooseConfirmAlert(on: Boolean) {
+        store.confirmAlert = on
+        confirmAlert = on
+    }
+
+    /** Saves Auto or Manual commit for the project, so it stays until you pick the other one. */
+    fun chooseCommitMode(projectId: String, mode: com.zipsync.app.model.CommitMode) {
+        val project = library.find(projectId) ?: return
+        if (project.settings.commitMode == mode) return
+        update(library.save(project.copy(settings = project.settings.copy(commitMode = mode))))
     }
 
     fun chooseKeepBuilds(count: Int) {
