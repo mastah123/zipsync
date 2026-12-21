@@ -16,6 +16,7 @@ data class SettingsDraft(
     val kind: ProjectKind = ProjectKind.AUTO,
     val askRelease: Boolean = true,
     val keepReleases: String = "10",
+    val autoUpdate: Boolean = false,
 ) {
     /** Returns null when a number is invalid. */
     fun parse(): ProjectSettings? {
@@ -33,13 +34,14 @@ data class SettingsDraft(
             kind = kind,
             askRelease = askRelease,
             keepReleases = keep,
+            autoUpdate = autoUpdate,
         )
     }
 
     companion object {
         fun from(s: ProjectSettings) = SettingsDraft(
             s.commitMode, s.cleanExtract, s.keepList.joinToString("\n"), s.defaultMessage,
-            s.maxDeletedFiles.toString(), s.maxDeletedPercent.toString(), s.messageTemplate, s.kind, s.askRelease, s.keepReleases.toString(),
+            s.maxDeletedFiles.toString(), s.maxDeletedPercent.toString(), s.messageTemplate, s.kind, s.askRelease, s.keepReleases.toString(), s.autoUpdate,
         )
     }
 }

@@ -17,6 +17,8 @@ data class ProjectSettings(
     val askRelease: Boolean = true,
     /** How many version tags and releases to keep when pruning. */
     val keepReleases: Int = 10,
+    /** Install the APK by itself after a passing build. */
+    val autoUpdate: Boolean = false,
 )
 
 data class Project(

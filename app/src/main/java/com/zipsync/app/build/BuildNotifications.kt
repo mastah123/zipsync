@@ -51,6 +51,30 @@ object BuildNotifications {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /**
+     * The install progress of one project, replacing its result notification: installing, updated, or a problem.
+     * Muted projects stay quiet unless [always] is set, which is for problems and questions.
+     */
+    fun stage(
+        context: Context, projectId: String, title: String, text: String,
+        ongoing: Boolean, always: Boolean = false, content: PendingIntent? = null,
+    ) {
+        val muted = com.zipsync.app.data.AppStore(context).loadLibrary().find(projectId)?.muted == true
+        if (muted && !always) return
+        val notification = NotificationCompat.Builder(context, RESULT)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setOngoing(ongoing)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(!ongoing)
+            .setContentIntent(content ?: open(context, projectId))
+            .apply { if (ongoing) setProgress(0, 0, true) }
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(projectId, 2, notification)
+    }
+
     fun result(context: Context, record: BuildRecord) {
         val firstError = record.failure?.errorLines?.firstOrNull { it.isNotBlank() }?.trim()
         val text = when {

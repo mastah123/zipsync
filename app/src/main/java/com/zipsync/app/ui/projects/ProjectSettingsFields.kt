@@ -111,6 +111,17 @@ fun ProjectSettingsFields(settings: SettingsDraft, enabled: Boolean, onChange: (
         )
     }
 
+    if (settings.kind != ProjectKind.WINDOWS) {
+        Label("Updates")
+        SettingsGroup {
+            ToggleRow(
+                Icons.Default.Refresh, "Update automatically after a build", settings.autoUpdate,
+                { onChange(settings.copy(autoUpdate = it)) }, enabled,
+            )
+        }
+        SettingNote("Installs the APK when a build passes. No prompt for apps ZipSync installed on Android 12 or newer; otherwise Android asks you to confirm.")
+    }
+
     if (settings.kind == ProjectKind.WINDOWS) {
         val clipboard = LocalClipboardManager.current
         var copied by rememberSaveable { mutableStateOf(false) }

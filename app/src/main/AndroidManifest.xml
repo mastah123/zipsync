@@ -58,6 +58,9 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
         <receiver
+            android:name=".install.InstallResultReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".build.CancelDownloadReceiver"
             android:exported="false" />
         <receiver

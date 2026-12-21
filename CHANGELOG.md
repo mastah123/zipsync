@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.32.0] - 2026-12-21
+
+### Added
+- Auto update: a per-project switch "Update automatically after a build" (Import settings, off by default). When a build passes and the APK is downloaded, ZipSync installs it through Android's session installer. For an app ZipSync installed itself, on Android 12 or newer, Android can update it without a prompt; otherwise it asks you to confirm (a notification also offers "Tap to confirm the update").
+- The project's notification now follows the update: Ready to install, Installing…, Updated to <version>. A failure shows the reason (different signing key, not enough storage and so on) and brings back the "Ready to install" pop-up.
+- Muted projects still update, but only problems and confirmation questions notify.
+
 ## [0.31.0] - 2026-12-20
 
 ### Changed

@@ -311,3 +311,12 @@
 - [ ] Light theme: cream background, white cards, lavender buttons and switches. Dark theme: deep purple-black background, lighter purple cards, soft lavender accent. Check Projects, Active, History, Build, Settings and the pop-ups for unreadable text.
 - [ ] Settings has no sun/moon icon in the top bar; the Theme row still switches System, Light and Dark.
 - [ ] A zip containing commit_message.txt (lowercase) uses its text as the commit message and does not commit the file.
+
+## 0.32.0
+- [ ] Project > Import settings shows "Updates" with the switch off. Windows projects don't show it.
+- [ ] Install an app from ZipSync once (tap Install). Switch Auto update on, push a change with a higher version code: after the build, the notification goes Ready to install, Installing…, Updated to <version>, with no prompt on Android 12+.
+- [ ] On an app that was not installed by ZipSync (or Android 11): the confirmation screen opens, or tap the "Tap to confirm the update" notification.
+- [ ] Build an APK signed with a different key: the notification says it conflicts with the signing key, and the Ready to install pop-up appears.
+- [ ] Without "Install apps" permission: notification says to allow it in Settings.
+- [ ] Muted project: updates, but no Ready/Installing/Updated notifications; a failure still notifies.
+- [ ] Auto update on the ZipSync project itself: the app closes while it updates and reopens updated.

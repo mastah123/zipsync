@@ -1,6 +1,7 @@
 package com.zipsync.app.build
 
 import com.zipsync.app.data.AppStore
+import com.zipsync.app.install.AutoInstaller
 import com.zipsync.app.model.ProjectKind
 import java.io.File
 import com.zipsync.app.data.BuildLogStore
@@ -69,9 +70,15 @@ class BuildWatchService : Service() {
             if (BuildHub.record(projectId)?.sameWatch(result) == true) {
                 val store = AppStore(this@BuildWatchService)
                 BuildLogStore(this@BuildWatchService).record(result)
-                if (store.loadLibrary().find(projectId)?.muted == true) return@launch
-                BuildNotifications.result(this@BuildWatchService, result)
-                if (store.feedback) {
+                val project = store.loadLibrary().find(projectId)
+                val muted = project?.muted == true
+                if (!muted) BuildNotifications.result(this@BuildWatchService, result)
+                // Installs after the result notification, which it then replaces with its own progress.
+                val apk = result.apks.firstOrNull { ProjectKind.isApk(it) }
+                if (project?.settings?.autoUpdate == true && result.state == BuildState.PASSED && apk != null) {
+                    AutoInstaller.start(this@BuildWatchService, result, apk)
+                }
+                if (!muted && store.feedback) {
                     Feedback.buildFinished(this@BuildWatchService, result.state != BuildState.FAILED)
                 }
             }
