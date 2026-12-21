@@ -1,5 +1,6 @@
 package com.zipsync.app.ui.importzip
 
+import com.zipsync.app.safety.GuardVerdict
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -26,6 +27,12 @@ class ImportSession(
     var stage by mutableStateOf<ImportStage>(ImportStage.Working("Starting…"))
     var message by mutableStateOf("")
     var acknowledged by mutableStateOf(false)
+
+    /** Set when the zip looks like it belongs to another project; nothing is committed until the person decides. */
+    var mismatch by mutableStateOf<GuardVerdict?>(null)
+    var mismatchAccepted by mutableStateOf(false)
+
+    val waitingForProjectCheck: Boolean get() = mismatch != null && !mismatchAccepted
 
     /** True once this zip has been committed locally. */
     var committed = false

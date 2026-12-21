@@ -333,3 +333,10 @@
 ## 0.33.0
 - [ ] Import menu > Auto commit, leave the project and come back, restart the app: Auto commit is still ticked and Import settings shows Auto. Share a new zip: it commits and pushes without asking. Choose Manual commit: it stays Manual.
 - [ ] Settings > Builds and downloads > "Alert to confirm updates" is off by default. Off: no "Tap to confirm" notification when Android asks for a tap. On: the notification appears.
+
+## 0.34.0
+- [ ] With two projects (say A and B), share a zip named after B into A: a pop-up "This zip may be for another project" appears with the reasons. Nothing is committed while it is open, also with Auto commit on.
+- [ ] "Open B instead" moves the zip to B and opens B's tab; "Import here anyway" continues (Auto commits and pushes at once); "Cancel" discards the zip.
+- [ ] A zip made from a different app (different project name in settings.gradle or package.json, few shared files) raises the pop-up even without a telling file name.
+- [ ] A normal zip for the project (file name like download (3).zip) shows no pop-up.
+- [ ] Import settings > "Warn if the zip is for another project" off: no pop-up. Preview only never shows it.

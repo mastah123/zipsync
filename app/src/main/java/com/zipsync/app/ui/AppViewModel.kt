@@ -125,6 +125,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             release.offer(project, sha)
         },
         { store.identity },
+        { library.projects },
     )
     val incoming = IncomingController(application, viewModelScope)
     val history = HistoryController(
@@ -203,6 +204,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (library.find(id) == null) return
         update(library.open(id))
         screen = Screen.Home
+    }
+
+    /** Moves a zip that looks wrong for its project to the project it seems to belong to. */
+    fun moveImport(session: com.zipsync.app.ui.importzip.ImportSession, otherId: String) {
+        val other = library.find(otherId) ?: return
+        if (imports.moveTo(session, other)) openProject(other.id)
     }
 
     fun importInto(projectId: String, zip: IncomingZip, mode: CommitMode?, dryRun: Boolean = false) {

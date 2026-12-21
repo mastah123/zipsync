@@ -37,6 +37,7 @@ import com.zipsync.app.ui.common.ShowSnackbar
 import com.zipsync.app.ui.history.CommitList
 import com.zipsync.app.ui.importzip.CommitPushButton
 import com.zipsync.app.ui.importzip.ImportStage
+import com.zipsync.app.ui.importzip.WrongProjectDialog
 import com.zipsync.app.ui.importzip.ZIP_TYPES
 
 /**
@@ -63,6 +64,8 @@ fun ProjectPanel(
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) model.pickZip(project.id, uri, mode, preview)
     }
+
+    if (session != null) WrongProjectDialog(model, project, session)
 
     // The history is read once per project, then again only after an import finishes or on pull down.
     LaunchedEffect(project.id) { model.history.ensure(project.id) }

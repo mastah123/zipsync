@@ -31,7 +31,7 @@ class AutoUpdateTest {
         val changed = ProjectSettings(
             commitMode = CommitMode.entries.last(), cleanExtract = false, keepList = listOf("a/"), defaultMessage = "m",
             maxDeletedFiles = 3, maxDeletedPercent = 7, messageTemplate = "feat: {message}", kind = ProjectKind.WINDOWS,
-            askRelease = false, keepReleases = 4, autoUpdate = true,
+            askRelease = false, keepReleases = 4, autoUpdate = true, checkProject = false,
         )
         val project = Project("id", "n", "https://github.com/a/b", "master", "/f", changed)
         assertEquals(changed, LibraryCodec.decodeProject(LibraryCodec.encodeProject(project)).settings)

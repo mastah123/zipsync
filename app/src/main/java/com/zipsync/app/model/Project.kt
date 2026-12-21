@@ -19,6 +19,8 @@ data class ProjectSettings(
     val keepReleases: Int = 10,
     /** Install the APK by itself after a passing build. */
     val autoUpdate: Boolean = false,
+    /** Warn when a zip looks like it belongs to another project. */
+    val checkProject: Boolean = true,
 )
 
 data class Project(

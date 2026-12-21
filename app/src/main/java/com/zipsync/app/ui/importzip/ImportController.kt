@@ -4,7 +4,17 @@ import com.zipsync.app.github.NetworkErrors
 import com.zipsync.app.git.GitIdentity
 import android.content.Context
 import androidx.compose.runtime.mutableStateMapOf
+import com.zipsync.app.git.ChangePlan
 import com.zipsync.app.git.ChangePlanner
+import com.zipsync.app.git.HistoryReader
+import com.zipsync.app.model.RepoUrl
+import com.zipsync.app.safety.GuardInput
+import com.zipsync.app.safety.GuardVerdict
+import com.zipsync.app.safety.OtherProject
+import com.zipsync.app.safety.ProjectGuard
+import com.zipsync.app.safety.ProjectNames
+import com.zipsync.app.zip.ZipContents
+import java.util.zip.ZipFile
 import com.zipsync.app.git.ErrorText
 import com.zipsync.app.git.PlanApplier
 import com.zipsync.app.git.Publisher
@@ -31,6 +41,7 @@ class ImportController(
     private val project: (String) -> Project?,
     private val onPushed: (Project, String) -> Unit,
     private val identity: () -> GitIdentity,
+    private val allProjects: () -> List<Project> = { emptyList() },
 ) {
     private val sessions = mutableStateMapOf<String, ImportSession>()
 
@@ -57,6 +68,7 @@ class ImportController(
         if (session.dryRun) return
         val review = session.stage as? ImportStage.Review ?: return
         if (review.warnings.isNotEmpty() && !session.acknowledged) return
+        if (session.waitingForProjectCheck) return
         run(session, "Committing…") { target ->
             val typed = session.message.trim()
             val base = typed.ifEmpty { target.settings.defaultMessage }
@@ -118,14 +130,64 @@ class ImportController(
         val warnings = RiskCheck.warnings(plan, target.settings)
         session.message = plan.suggestedMessage.orEmpty()
         session.acknowledged = false
+        session.mismatch = if (session.dryRun || !target.settings.checkProject) null else checkProject(session, target, contents, plan)
+        session.mismatchAccepted = false
         session.stage = ImportStage.Review(plan, warnings)
-        if (mode == CommitMode.AUTO && warnings.isEmpty() && !session.dryRun) publishNow(session)
+        if (mode == CommitMode.AUTO && warnings.isEmpty() && !session.waitingForProjectCheck && !session.dryRun) publishNow(session)
     }
 
     /** Switches a zip that is waiting for review to Auto: commits and pushes at once unless there are warnings. */
     fun autoCommit(session: ImportSession) {
         val review = session.stage as? ImportStage.Review ?: return
-        if (review.warnings.isEmpty() && !session.dryRun) publishNow(session)
+        if (review.warnings.isEmpty() && !session.dryRun && !session.waitingForProjectCheck) publishNow(session)
+    }
+
+    /** "Import here anyway": the person confirmed this zip belongs to this project. */
+    fun acceptMismatch(session: ImportSession) {
+        session.mismatchAccepted = true
+        if (session.mode == CommitMode.AUTO) autoCommit(session)
+    }
+
+    /** Hands the zip over to another project, keeping the file. Returns false if that project is busy. */
+    fun moveTo(session: ImportSession, other: Project): Boolean {
+        if (session.busy || sessions[other.id]?.busy == true) return false
+        sessions.remove(session.projectId)
+        start(other, session.zip, other.settings.commitMode)
+        return true
+    }
+
+    private suspend fun checkProject(session: ImportSession, target: Project, contents: ZipContents, plan: ChangePlan): GuardVerdict? = io {
+        val others = allProjects().filter { it.id != target.id }.map { other ->
+            val messages = runCatching { HistoryReader.read(File(other.folder), other.branch, 10).map { it.message } }.getOrDefault(emptyList())
+            OtherProject(other.id, other.name, RepoUrl.parse(other.repoUrl)?.let { "${it.owner}/${it.repo}" } ?: other.name, messages)
+        }
+        val items = contents.items.associateBy { it.path }
+        val zipDeclared = ZipFile(session.zip.file).use { archive ->
+            ProjectNames.declared { path ->
+                items[path]?.takeIf { it.size < MAX_NAME_FILE }?.let { item ->
+                    archive.getInputStream(archive.getEntry(item.entryName)).use { it.readBytes().decodeToString() }
+                }
+            }
+        }
+        val folder = File(target.folder)
+        val projectDeclared = ProjectNames.declared { path ->
+            File(folder, path).takeIf { it.isFile && it.length() < MAX_NAME_FILE }?.readText()
+        }
+        val recent = runCatching { HistoryReader.read(folder, target.branch, 15).map { it.message } }.getOrDefault(emptyList())
+        ProjectGuard.check(
+            GuardInput(
+                zipName = session.zip.name,
+                zipPaths = items.keys,
+                trackedPaths = plan.trackedPaths,
+                projectName = target.name,
+                projectRepo = RepoUrl.parse(target.repoUrl)?.let { "${it.owner}/${it.repo}" } ?: target.name,
+                zipDeclared = zipDeclared,
+                projectDeclared = projectDeclared,
+                newMessage = plan.suggestedMessage,
+                recentMessages = recent,
+                others = others,
+            ),
+        )
     }
 
     private fun publishNow(session: ImportSession) {
@@ -180,5 +242,6 @@ class ImportController(
     private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) { block() }
 
     private companion object {
+        const val MAX_NAME_FILE = 256 * 1024L
     }
 }

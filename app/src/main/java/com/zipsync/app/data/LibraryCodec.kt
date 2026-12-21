@@ -64,6 +64,7 @@ object LibraryCodec {
         addProperty("askRelease", s.askRelease)
         addProperty("keepReleases", s.keepReleases)
         addProperty("autoUpdate", s.autoUpdate)
+        addProperty("checkProject", s.checkProject)
     }
 
     private fun decodeSettings(o: JsonObject): ProjectSettings {
@@ -79,6 +80,7 @@ object LibraryCodec {
             messageTemplate = o.get("messageTemplate")?.asString ?: defaults.messageTemplate,
             askRelease = o.get("askRelease")?.asBoolean ?: defaults.askRelease,
             keepReleases = (o.get("keepReleases")?.asInt ?: defaults.keepReleases).coerceIn(1, 100),
+            checkProject = o.get("checkProject")?.asBoolean ?: defaults.checkProject,
             autoUpdate = o.get("autoUpdate")?.asBoolean ?: defaults.autoUpdate,
             kind = o.get("kind")?.asString?.let { name -> ProjectKind.entries.firstOrNull { it.name == name } } ?: defaults.kind,
         )

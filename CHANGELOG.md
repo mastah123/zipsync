@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.34.0] - 2026-12-21
+
+### Added
+- Wrong-project check: before committing, ZipSync looks for signs that a zip belongs to another project: its file name, how few of its files exist here, the project name inside `settings.gradle`, `package.json`, `Cargo.toml` or `tauri.conf.json`, and commit-message words compared with this and other projects' recent commits. Two points raise the alarm. A pop-up then says the commit would go to this project, lists the reasons and offers Cancel, "Import here anyway" and "Open <Other> instead" (moves the zip there). It stops Auto commit too.
+- Import settings: "Warn if the zip is for another project", on by default.
+
 ## [0.33.0] - 2026-12-21
 
 ### Changed

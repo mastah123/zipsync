@@ -79,6 +79,11 @@ fun ProjectSettingsFields(settings: SettingsDraft, enabled: Boolean, onChange: (
             { onChange(settings.copy(cleanExtract = it)) }, enabled,
         )
         GroupDivider()
+        ToggleRow(
+            Icons.Default.Warning, "Warn if the zip is for another project", settings.checkProject,
+            { onChange(settings.copy(checkProject = it)) }, enabled,
+        )
+        GroupDivider()
         NavRow(
             Icons.Default.Lock, "Never delete", { editing = Editing.KEEP }, enabled = enabled,
             value = settings.keepList.lines().count { it.isNotBlank() }.let { if (it == 0) "None" else "$it entries" },
