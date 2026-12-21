@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.32.1] - 2026-12-21
+
+### Fixed
+- The "Update automatically after a build" switch was not saved: it showed off again when you reopened Import settings. It is now stored with the project and included in backups.
+
 ## [0.32.0] - 2026-12-21
 
 ### Added

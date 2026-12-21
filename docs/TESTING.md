@@ -320,3 +320,6 @@
 - [ ] Without "Install apps" permission: notification says to allow it in Settings.
 - [ ] Muted project: updates, but no Ready/Installing/Updated notifications; a failure still notifies.
 - [ ] Auto update on the ZipSync project itself: the app closes while it updates and reopens updated.
+
+## 0.32.1
+- [ ] Switch on "Update automatically after a build", save, reopen Import settings: it is still on. Restart the app: still on. Export and import a backup: still on.
