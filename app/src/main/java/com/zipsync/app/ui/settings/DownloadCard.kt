@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import com.zipsync.app.build.ArtifactMode
+import com.zipsync.app.build.CleanupMode
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
@@ -40,6 +41,32 @@ fun DownloadCard(model: AppViewModel) {
             text = "Resumes builds, retries pushes, refreshes history.",
             modifier = Modifier.toggleable(model.autoRecheck, role = Role.Switch) { model.chooseAutoRecheck(it) },
         ) { Switch(checked = model.autoRecheck, onCheckedChange = null) }
+        SettingRow(
+            icon = Icons.Default.Delete,
+            title = "Clean up GitHub after a build",
+            text = "Deletes older runs or artifacts once a build passes. Permanent. Needs Actions read and write.",
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CleanupMode.entries.forEach { mode ->
+                FilterChip(
+                    selected = model.cleanupMode == mode,
+                    onClick = { model.chooseCleanupMode(mode) },
+                    label = { Text(mode.label) },
+                )
+            }
+        }
+        if (model.cleanupMode != CleanupMode.OFF) {
+            SettingRow(icon = Icons.Default.Delete, title = "Builds to keep on GitHub", text = "The newest passing builds stay.")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(1, 3, 5, 10).forEach { count ->
+                    FilterChip(
+                        selected = model.cleanupKeep == count,
+                        onClick = { model.chooseCleanupKeep(count) },
+                        label = { Text("Latest $count") },
+                    )
+                }
+            }
+        }
         SettingRow(
             icon = Icons.Default.Info,
             title = "Alert to confirm updates",

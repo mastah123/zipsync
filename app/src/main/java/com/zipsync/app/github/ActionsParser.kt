@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.zipsync.app.build.ArtifactInfo
 import com.zipsync.app.build.JobInfo
+import com.zipsync.app.build.RepoRun
 import com.zipsync.app.build.RunInfo
 
 object ActionsParser {
@@ -38,6 +39,29 @@ object ActionsParser {
             it.get("size_in_bytes").asLong, it.get("expired").asBoolean,
         )
     }
+
+    /** Runs of the whole repository, newest first. Artifacts are added by [withArtifacts]. */
+    fun repoRuns(body: String): List<RepoRun> = list(body, "workflow_runs") {
+        RepoRun(
+            id = it.get("id").asLong,
+            sha = it.text("head_sha").orEmpty(),
+            name = it.text("display_title") ?: it.text("name") ?: "Workflow",
+            status = it.text("status").orEmpty(),
+            conclusion = it.text("conclusion"),
+            createdMs = it.time("created_at"),
+            url = it.text("html_url").orEmpty(),
+        )
+    }
+
+    /** The live artifacts of a repository, grouped by the run that made them. */
+    fun artifactsByRun(body: String): Map<Long, List<ArtifactInfo>> =
+        JsonParser.parseString(body).asJsonObject.getAsJsonArray("artifacts").map { it.asJsonObject }
+            .filter { !it.get("expired").asBoolean }
+            .mapNotNull { a ->
+                val run = a.getAsJsonObject("workflow_run")?.get("id")?.takeUnless { it.isJsonNull }?.asLong ?: return@mapNotNull null
+                run to ArtifactInfo(a.get("id").asLong, a.get("name").asString, a.get("size_in_bytes").asLong, false)
+            }
+            .groupBy({ it.first }, { it.second })
 
     private fun <T> list(body: String, key: String, map: (JsonObject) -> T): List<T> =
         JsonParser.parseString(body).asJsonObject.getAsJsonArray(key).map { map(it.asJsonObject) }

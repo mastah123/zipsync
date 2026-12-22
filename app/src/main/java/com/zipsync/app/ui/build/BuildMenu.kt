@@ -32,6 +32,7 @@ fun BuildMenu(
     onCheck: () -> Unit,
     onClear: () -> Unit,
     onHistory: () -> Unit,
+    onRuns: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -55,6 +56,11 @@ fun BuildMenu(
                     },
                 )
             }
+            DropdownMenuItem(
+                text = { Text("Runs and space") },
+                leadingIcon = { Icon(Icons.Default.Delete, null) },
+                onClick = { open = false; onRuns() },
+            )
             DropdownMenuItem(
                 text = { Text("Build history") },
                 leadingIcon = { Icon(Icons.Default.Build, null) },

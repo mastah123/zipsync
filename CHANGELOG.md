@@ -2,6 +2,15 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.35.0] - 2026-12-22
+
+### Added
+- "Runs and space" in the Build menu: lists the repository's workflow runs with status, commit, age and artifact size, and the total space the artifacts take. Select runs to delete them (with their logs and artifacts) or only their artifacts, or use "Keep latest 5". The run of the build ZipSync is following, and runs still going, are never deleted.
+- Setting "Clean up GitHub after a build" (Builds and downloads): Off (default), Old artifacts, or Old runs too, keeping the newest 1, 3, 5 or 10 passing builds. It runs after a build passes and is downloaded, leaves failed builds alone, and reports problems in a notification.
+
+### Changed
+- The token permission hint now asks for Actions read and write, which deleting needs.
+
 ## [0.34.0] - 2026-12-21
 
 ### Added

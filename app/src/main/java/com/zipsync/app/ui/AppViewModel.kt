@@ -39,6 +39,7 @@ sealed interface Screen {
     data class Log(val projectId: String) : Screen
     data class Commit(val projectId: String, val commitId: String) : Screen
     data class Builds(val projectId: String) : Screen
+    data class Runs(val projectId: String) : Screen
     data class SettingsPage(val page: com.zipsync.app.ui.settings.SettingsPage) : Screen
     data object Projects : Screen
 }
@@ -69,6 +70,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val sortedProjects: List<com.zipsync.app.model.Project> get() = projectSort.apply(library.projects, openedAt)
     var themeMode by mutableStateOf(store.themeMode)
         private set
+    var cleanupMode by mutableStateOf(com.zipsync.app.build.CleanupMode.of(store.cleanupMode))
+        private set
+    var cleanupKeep by mutableStateOf(store.cleanupKeep)
+        private set
     var confirmAlert by mutableStateOf(store.confirmAlert)
         private set
     var autoRecheck by mutableStateOf(store.autoRecheck)
@@ -91,6 +96,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
         private set
 
+    val runs = com.zipsync.app.ui.build.RunsController(viewModelScope, { vault.load() }, { library.find(it) })
     val builds = BuildController(application, viewModelScope) { vault.load() }
     val tokens = TokenController(vault, viewModelScope, store)
     val form = FormController(
@@ -259,6 +265,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         artifactMode = mode
     }
 
+    fun chooseCleanupMode(mode: com.zipsync.app.build.CleanupMode) {
+        store.cleanupMode = mode.id
+        cleanupMode = mode
+    }
+
+    fun chooseCleanupKeep(count: Int) {
+        store.cleanupKeep = count
+        cleanupKeep = store.cleanupKeep
+    }
+
     fun chooseConfirmAlert(on: Boolean) {
         store.confirmAlert = on
         confirmAlert = on
@@ -323,7 +339,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (form.busy) return
         screen = when {
             screen is Screen.SettingsPage -> Screen.Settings
-            screen is Screen.Log || screen is Screen.Commit || screen is Screen.Builds -> Screen.Home
+            screen is Screen.Log || screen is Screen.Commit || screen is Screen.Builds || screen is Screen.Runs -> Screen.Home
             (screen is Screen.Form || screen == Screen.Settings) && incoming.pending != null -> Screen.PickProject
             store.setupDone -> {
                 if (screen == Screen.PickProject) incoming.discard()

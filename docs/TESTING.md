@@ -340,3 +340,9 @@
 - [ ] A zip made from a different app (different project name in settings.gradle or package.json, few shared files) raises the pop-up even without a telling file name.
 - [ ] A normal zip for the project (file name like download (3).zip) shows no pop-up.
 - [ ] Import settings > "Warn if the zip is for another project" off: no pop-up. Preview only never shows it.
+
+## 0.35.0
+- [ ] Build menu > "Runs and space": the list loads with status, commit, age, size and a total. Without Actions write access, deleting shows the permission message.
+- [ ] Select two old runs > Runs > confirm: they disappear from the list and on GitHub. Select a run > Artifacts: the run stays, its size goes to zero.
+- [ ] The current build's run has a disabled checkbox and "Current build". "Keep latest 5" keeps the five newest and the current build.
+- [ ] Settings > Builds and downloads > "Clean up GitHub after a build": choose Old artifacts, keep 3, push four builds: after the fourth passes, the oldest artifacts are gone and the Runs screen shows the freed space in the build note. Old runs too also removes the runs. Failed runs stay.

@@ -1,7 +1,10 @@
 package com.zipsync.app.build
 
 import com.zipsync.app.data.AppStore
+import com.zipsync.app.git.ErrorText
+import com.zipsync.app.github.RunsApi
 import com.zipsync.app.install.AutoInstaller
+import com.zipsync.app.model.ByteSize
 import com.zipsync.app.model.ProjectKind
 import java.io.File
 import com.zipsync.app.data.BuildLogStore
@@ -78,6 +81,7 @@ class BuildWatchService : Service() {
                 if (project?.settings?.autoUpdate == true && result.state == BuildState.PASSED && apk != null) {
                     AutoInstaller.start(this@BuildWatchService, result, apk)
                 }
+                if (result.state == BuildState.PASSED) cleanUp(result, store)
                 if (!muted && store.feedback) {
                     Feedback.buildFinished(this@BuildWatchService, result.state != BuildState.FAILED)
                 }
@@ -89,6 +93,28 @@ class BuildWatchService : Service() {
                 if (jobs[projectId]?.second == job) jobs.remove(projectId)
                 stopWhenIdle()
             }
+        }
+    }
+
+    /** Deletes older runs or artifacts on GitHub once a build has passed and been downloaded. */
+    private fun cleanUp(result: BuildRecord, store: AppStore) {
+        val mode = CleanupMode.of(store.cleanupMode)
+        val token = TokenVault(this).load()
+        if (mode == CleanupMode.OFF || token == null) return
+        try {
+            val api = RunsApi(token, result.owner, result.repo)
+            val targets = RunCleanup.plan(api.runs(), store.cleanupKeep, result.runs.map { it.id }.toSet(), includeFailed = false)
+                .let { if (mode == CleanupMode.ARTIFACTS) RunCleanup.withArtifacts(it) else it }
+            if (targets.isEmpty()) return
+            val done = RunCleanup.apply(api, targets, mode) { ErrorText.describe(it, token) }
+            val text = when {
+                done.error != null -> "Cleanup problem. ${done.error}"
+                else -> "Freed ${ByteSize.format(done.freedBytes)} on GitHub (${targets.size} old builds)."
+            }
+            if (done.error != null) BuildNotifications.stage(this, result.projectId, result.projectName, text, ongoing = false, always = true)
+            BuildHub.change(result.projectId) { it.copy(note = it.note ?: text) }
+        } catch (e: Exception) {
+            BuildNotifications.stage(this, result.projectId, result.projectName, "Cleanup problem. ${ErrorText.describe(e, token)}", ongoing = false, always = true)
         }
     }
 

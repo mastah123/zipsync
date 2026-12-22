@@ -31,6 +31,16 @@ class AppStore(context: Context) {
         get() = prefs.getBoolean(KEY_CONFIRM, false)
         set(value) = prefs.edit().putBoolean(KEY_CONFIRM, value).apply()
 
+    /** What to delete on GitHub after a build: "off", "artifacts" or "runs". */
+    var cleanupMode: String
+        get() = prefs.getString(KEY_CLEANUP, "off") ?: "off"
+        set(value) = prefs.edit().putString(KEY_CLEANUP, value).apply()
+
+    /** How many recent passing builds the cleanup leaves on GitHub. */
+    var cleanupKeep: Int
+        get() = prefs.getInt(KEY_CLEANUP_KEEP, 3)
+        set(value) = prefs.edit().putInt(KEY_CLEANUP_KEEP, value.coerceIn(1, 20)).apply()
+
     /** Which artifacts to download: "signed", "debug" or "both". */
     var artifactMode: String
         get() = prefs.getString(KEY_ARTIFACTS, "signed") ?: "signed"
@@ -115,6 +125,8 @@ class AppStore(context: Context) {
         const val KEY_OPENED = "openedAt"
         const val KEY_RERUN = "autoRerun"
         const val KEY_KEEP = "keepBuilds"
+        const val KEY_CLEANUP = "cleanupMode"
+        const val KEY_CLEANUP_KEEP = "cleanupKeep"
         const val KEY_CONFIRM = "confirmAlert"
         const val KEY_ARTIFACTS = "artifactMode"
         const val KEY_RECHECK = "autoRecheck"

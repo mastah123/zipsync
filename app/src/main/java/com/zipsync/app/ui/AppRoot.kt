@@ -49,6 +49,7 @@ private fun AppContent(model: AppViewModel) {
         is Screen.Commit -> CommitScreen(model, screen.projectId, screen.commitId)
         is Screen.SettingsPage -> SettingsPageScreen(model, screen.page)
         is Screen.Builds -> BuildHistoryScreen(model, screen.projectId)
+        is Screen.Runs -> RunsScreen(model, screen.projectId)
         Screen.Projects -> ProjectsScreen(model)
     }
     InstallPrompt(model)

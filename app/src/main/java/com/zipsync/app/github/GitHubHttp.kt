@@ -93,7 +93,7 @@ class GitHubHttp(private val token: String) {
 
     private fun describe(code: Int) = when (code) {
         401 -> "GitHub rejected the token. It may be wrong or expired."
-        403, 429 -> "GitHub denied the request. Check the token permissions (Contents and Workflows: read and write, Actions: read) or wait for the rate limit."
+        403, 429 -> "GitHub denied the request. Check the token permissions (Contents and Workflows: read and write, Actions: read and write) or wait for the rate limit."
         404 -> "GitHub couldn't find it. Check that the token includes this repository."
         422 -> "GitHub refused it. The tag may already exist."
         410 -> "This item has expired on GitHub."
