@@ -346,3 +346,6 @@
 - [ ] Select two old runs > Runs > confirm: they disappear from the list and on GitHub. Select a run > Artifacts: the run stays, its size goes to zero.
 - [ ] The current build's run has a disabled checkbox and "Current build". "Keep latest 5" keeps the five newest and the current build.
 - [ ] Settings > Builds and downloads > "Clean up GitHub after a build": choose Old artifacts, keep 3, push four builds: after the fourth passes, the oldest artifacts are gone and the Runs screen shows the freed space in the build note. Old runs too also removes the runs. Failed runs stay.
+
+## 0.35.1
+- [ ] The app builds; Build menu > Runs and space opens the Runs screen.

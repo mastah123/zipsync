@@ -8,6 +8,7 @@ import com.zipsync.app.ui.build.InstallPrompt
 import com.zipsync.app.ui.build.LogScreen
 import com.zipsync.app.ui.history.CommitScreen
 import com.zipsync.app.ui.build.BuildHistoryScreen
+import com.zipsync.app.ui.build.RunsScreen
 import com.zipsync.app.ui.release.ReleaseDialog
 import com.zipsync.app.ui.settings.SettingsPageScreen
 import com.zipsync.app.ui.importzip.DiffScreen
