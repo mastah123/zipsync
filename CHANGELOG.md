@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.36.0] - 2026-12-24
+
+### Added
+- GitHub tab in the bottom bar (Settings stays). It lists your repositories with search, and "Open any repository" opens any repo by link or `owner/repo`, including public repositories of others.
+- Inside a repository: a branch picker, folders and files (text files up to 1 MB open in a viewer), Back goes up a folder before it leaves.
+- Download zip of the shown branch with a size counter and Cancel, then Save to Downloads or Share. It is GitHub's archive, without `.git` history.
+- Clone into a folder you choose, with progress and Cancel. For your own repositories, "Add as project" follows. Other people's repositories can only be cloned.
+
 ## [0.35.1] - 2026-12-22
 
 ### Fixed

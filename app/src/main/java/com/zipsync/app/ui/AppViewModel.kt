@@ -33,6 +33,7 @@ sealed interface Screen {
     data object Setup : Screen
     data object Home : Screen
     data object Settings : Screen
+    data object GitHub : Screen
     data object PickProject : Screen
     data class Form(val projectId: String?) : Screen
     data class Diff(val projectId: String, val path: String) : Screen
@@ -96,6 +97,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
         private set
 
+    val github = com.zipsync.app.ui.github.GitHubController(application, viewModelScope) { vault.load() }
     val runs = com.zipsync.app.ui.build.RunsController(viewModelScope, { vault.load() }, { library.find(it) })
     val builds = BuildController(application, viewModelScope) { vault.load() }
     val tokens = TokenController(vault, viewModelScope, store)
@@ -216,6 +218,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun moveImport(session: com.zipsync.app.ui.importzip.ImportSession, otherId: String) {
         val other = library.find(otherId) ?: return
         if (imports.moveTo(session, other)) openProject(other.id)
+    }
+
+    /** Adds a repository cloned from the GitHub tab as a project. */
+    fun addClonedProject(cloned: com.zipsync.app.ui.github.ClonedRepo) {
+        github.dismissCloned()
+        if (library.projects.any { it.folder == cloned.folder }) {
+            github.consumeMessage()
+            openProject(library.projects.first { it.folder == cloned.folder }.id)
+            return
+        }
+        val project = com.zipsync.app.model.Project(java.util.UUID.randomUUID().toString(), cloned.name, cloned.cloneUrl, cloned.branch, cloned.folder)
+        update(library.save(project))
+        screen = Screen.Home
     }
 
     fun importInto(projectId: String, zip: IncomingZip, mode: CommitMode?, dryRun: Boolean = false) {

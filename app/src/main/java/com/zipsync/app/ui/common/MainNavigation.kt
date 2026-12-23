@@ -3,6 +3,7 @@ package com.zipsync.app.ui.common
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -28,6 +29,12 @@ fun MainNavigation(model: AppViewModel) {
             onClick = { if (screen != Screen.Home) model.show(Screen.Home) },
             icon = { Icon(Icons.Default.Home, contentDescription = null) },
             label = { Text("Active") },
+        )
+        NavigationBarItem(
+            selected = screen == Screen.GitHub,
+            onClick = { if (screen != Screen.GitHub) model.show(Screen.GitHub) },
+            icon = { Icon(Icons.Default.Search, contentDescription = null) },
+            label = { Text("GitHub") },
         )
         NavigationBarItem(
             selected = screen == Screen.Settings,

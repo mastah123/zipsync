@@ -13,7 +13,11 @@ import java.io.File
 /** Hands a downloaded APK to another app, or copies it to the phone's Downloads folder. */
 object ApkExport {
     private fun mime(path: String) =
-        if (path.endsWith(".apk", ignoreCase = true)) "application/vnd.android.package-archive" else "application/octet-stream"
+        when {
+            path.endsWith(".apk", ignoreCase = true) -> "application/vnd.android.package-archive"
+            path.endsWith(".zip", ignoreCase = true) -> "application/zip"
+            else -> "application/octet-stream"
+        }
 
     fun share(context: Context, path: String) {
         val file = File(path)

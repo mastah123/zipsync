@@ -9,6 +9,7 @@ import com.zipsync.app.ui.build.LogScreen
 import com.zipsync.app.ui.history.CommitScreen
 import com.zipsync.app.ui.build.BuildHistoryScreen
 import com.zipsync.app.ui.build.RunsScreen
+import com.zipsync.app.ui.github.GitHubScreen
 import com.zipsync.app.ui.release.ReleaseDialog
 import com.zipsync.app.ui.settings.SettingsPageScreen
 import com.zipsync.app.ui.importzip.DiffScreen
@@ -43,6 +44,7 @@ private fun AppContent(model: AppViewModel) {
         Screen.Setup -> SetupScreen(model)
         Screen.Home -> HomeScreen(model)
         Screen.Settings -> SettingsScreen(model)
+        Screen.GitHub -> GitHubScreen(model)
         is Screen.Form -> ProjectFormScreen(model, isNew = screen.projectId == null)
         Screen.PickProject -> PickProjectScreen(model)
         is Screen.Diff -> DiffScreen(model, screen.projectId, screen.path)

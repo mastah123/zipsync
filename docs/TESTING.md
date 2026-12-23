@@ -349,3 +349,11 @@
 
 ## 0.35.1
 - [ ] The app builds; Build menu > Runs and space opens the Runs screen.
+
+## 0.36.0
+- [ ] Bottom bar shows Projects, Active, GitHub, Settings. GitHub lists your repos; search filters them.
+- [ ] "Open any repository" with `octo/cat`, a full link and `github.com/octo/cat` opens a public repo. A wrong text shows "Not a GitHub repository."; an unknown repo shows the GitHub error.
+- [ ] In a repo: tap folders, Back goes up one folder at a time, then to the list. Tap a text file: it shows; a binary or large file says so. Branch menu switches branch.
+- [ ] Download zip: counter moves, Cancel stops it. After it finishes, Save to Downloads and Share work and the zip opens with the repo files.
+- [ ] Clone: choose a folder, progress shows, Cancel stops it. Own repo: "Add as project" adds it and opens Active. Someone else's repo: only "Done".
+- [ ] Private repo of yours: opens, downloads and clones with the token.
