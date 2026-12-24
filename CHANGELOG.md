@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.37.0] - 2026-12-24
+
+### Changed
+- A failed build shows its errors as cards, one per failed task or error, instead of one block of raw text. Repeats are merged, long addresses wrap inside the screen, and "Show all" opens the rest.
+
 ## [0.36.1] - 2026-12-24
 
 ### Fixed

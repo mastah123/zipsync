@@ -361,3 +361,8 @@
 ## 0.36.1
 - [ ] Open a repo you saved as a project whose GitHub default branch differs from the project branch: the branch menu starts on the project branch and the button reads "Download zip of <branch>".
 - [ ] The downloaded zip holds your newest files. Switching branch in the menu changes the button text.
+
+## 0.37.0
+- [ ] On a failed build, the Build sheet shows error cards (first 3). Long lines such as a download address wrap inside the card, none run off the screen.
+- [ ] The same failing task appears once. "Show all N errors" opens the rest and "Show fewer" closes them.
+- [ ] Long-press text in a card to select and copy. "Copy error for Claude", "View full log" and "Share log" still work.
