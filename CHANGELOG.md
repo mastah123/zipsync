@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.36.1] - 2026-12-24
+
+### Fixed
+- The GitHub tab opened a repository on GitHub's default branch, which can be an old `main` when your project pushes to `master`, so the zip held old files. It now starts on the branch your saved project uses.
+- The button says which branch it downloads ("Download zip of master").
+
 ## [0.36.0] - 2026-12-24
 
 ### Added

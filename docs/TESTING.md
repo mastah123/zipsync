@@ -357,3 +357,7 @@
 - [ ] Download zip: counter moves, Cancel stops it. After it finishes, Save to Downloads and Share work and the zip opens with the repo files.
 - [ ] Clone: choose a folder, progress shows, Cancel stops it. Own repo: "Add as project" adds it and opens Active. Someone else's repo: only "Done".
 - [ ] Private repo of yours: opens, downloads and clones with the token.
+
+## 0.36.1
+- [ ] Open a repo you saved as a project whose GitHub default branch differs from the project branch: the branch menu starts on the project branch and the button reads "Download zip of <branch>".
+- [ ] The downloaded zip holds your newest files. Switching branch in the menu changes the button text.

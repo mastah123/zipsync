@@ -97,7 +97,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
         private set
 
-    val github = com.zipsync.app.ui.github.GitHubController(application, viewModelScope) { vault.load() }
+    val github = com.zipsync.app.ui.github.GitHubController(application, viewModelScope, { vault.load() }, { owner, repo ->
+        library.projects.firstOrNull { it.repoUrl.contains("$owner/$repo", ignoreCase = true) }?.branch
+    })
     val runs = com.zipsync.app.ui.build.RunsController(viewModelScope, { vault.load() }, { library.find(it) })
     val builds = BuildController(application, viewModelScope) { vault.load() }
     val tokens = TokenController(vault, viewModelScope, store)

@@ -253,7 +253,7 @@ private fun Actions(github: GitHubController, onClone: () -> Unit, onShare: () -
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = github::downloadZip, enabled = !github.busy, modifier = Modifier.weight(1f)) { Text("Download zip") }
+            OutlinedButton(onClick = github::downloadZip, enabled = !github.busy, modifier = Modifier.weight(1f)) { Text("Download zip of ${github.ref}") }
             OutlinedButton(onClick = onClone, enabled = !github.busy, modifier = Modifier.weight(1f)) { Text("Clone") }
         }
     }

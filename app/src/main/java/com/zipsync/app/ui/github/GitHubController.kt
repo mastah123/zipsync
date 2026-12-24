@@ -30,6 +30,8 @@ class GitHubController(
     private val context: Context,
     private val scope: CoroutineScope,
     private val token: () -> String?,
+    /** The branch a saved project of this repository uses, or null when none is saved. */
+    private val projectBranch: (owner: String, repo: String) -> String? = { _, _ -> null },
 ) {
     var mine by mutableStateOf<List<GitHubRepo>?>(null)
         private set
@@ -135,6 +137,8 @@ class GitHubController(
                 isPrivate = info.isPrivate
                 ref = info.defaultBranch
                 branches = withContext(Dispatchers.IO) { runCatching { RepoBrowserApi(key, target.owner, target.repo).branches() }.getOrDefault(listOf(ref)) }
+                // Your project may push to another branch than GitHub's default one, so start on that.
+                projectBranch(target.owner, target.repo)?.takeIf { it in branches }?.let { ref = it }
                 list()
             } catch (e: Exception) {
                 repo = null
