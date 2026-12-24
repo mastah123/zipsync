@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -135,6 +138,7 @@ private fun CommitCard(
     onDetails: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
     val canPush = isLatest && !entry.pushed
     val canCheck = entry.pushed && result == null
     val ago = RelativeTime.format(entry.time, System.currentTimeMillis())
@@ -146,11 +150,21 @@ private fun CommitCard(
         else -> ""
     }
     val content: @Composable () -> Unit = {
+        Column {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (entry.body.isNotBlank()) {
+                IconButton(onClick = { expanded = !expanded }, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        Icons.Default.ArrowDropDown,
+                        contentDescription = if (expanded) "Hide message" else "Show message",
+                        modifier = Modifier.rotate(if (expanded) 180f else 0f),
+                    )
+                }
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(entry.message, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -177,6 +191,8 @@ private fun CommitCard(
                     }
                 }
             }
+        }
+        if (expanded) CommitBodyLines(entry.body, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp))
         }
     }
     Box {

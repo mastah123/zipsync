@@ -167,6 +167,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         library.openProjects.forEach { history.refresh(it.id, silent = true) }
     }
 
+    /** Reloads the history of every opened project. Used by pull to refresh on Projects. */
+    fun refreshProjects() {
+        library.openProjects.forEach { history.refresh(it.id) }
+    }
+
+    val refreshingProjects: Boolean get() = library.openProjects.any { history.isRefreshing(it.id) }
+
     private fun pushed() {
         if (feedback) Feedback.pushed(getApplication())
     }

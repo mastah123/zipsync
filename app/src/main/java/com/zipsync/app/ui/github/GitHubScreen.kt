@@ -26,6 +26,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -102,6 +103,7 @@ fun GitHubScreen(model: AppViewModel) {
     ClonedDialog(model)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RepoList(model: AppViewModel) {
     val github = model.github
@@ -130,6 +132,11 @@ private fun RepoList(model: AppViewModel) {
                 if (shown.isEmpty()) {
                     Text("No repositories found.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
+                    PullToRefreshBox(
+                        isRefreshing = github.refreshing,
+                        onRefresh = github::refresh,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    ) {
                     SettingsGroup(color = inner) {
                         LazyColumn {
                             itemsIndexed(shown, key = { _, repo -> repo.fullName }) { index, repo ->
@@ -142,6 +149,7 @@ private fun RepoList(model: AppViewModel) {
                                 )
                             }
                         }
+                    }
                     }
                 }
             }
@@ -159,6 +167,7 @@ private fun RepoList(model: AppViewModel) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RepoView(model: AppViewModel) {
     val github = model.github
@@ -188,7 +197,8 @@ private fun RepoView(model: AppViewModel) {
                 github.error != null && entries.isNullOrEmpty() -> Text(github.error.orEmpty(), color = MaterialTheme.colorScheme.error)
                 entries == null -> SkeletonList(5)
                 entries.isEmpty() -> Text("This folder is empty.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else -> SettingsGroup(color = inner) {
+                else -> PullToRefreshBox(isRefreshing = github.refreshing, onRefresh = github::refresh, modifier = Modifier.fillMaxSize()) {
+                  SettingsGroup(color = inner) {
                     LazyColumn {
                         itemsIndexed(entries, key = { _, entry -> entry.path }) { index, entry ->
                             if (index > 0) GroupDivider()
@@ -200,6 +210,7 @@ private fun RepoView(model: AppViewModel) {
                             )
                         }
                     }
+                  }
                 }
             }
         }

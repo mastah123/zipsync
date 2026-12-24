@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.38.0] - 2026-12-25
+
+### Added
+- History: a drop-down arrow on commits that have more than one message line. It shows the lines below the subject, with "-" lines as bullets. The same lines show on the commit details screen. Older entries get theirs after the next history refresh.
+- Build log as cards: one card per step, steps with errors in red and open, a search field that keeps the matching lines, and a "Next error" button.
+- Pull to refresh on Projects (reloads history of opened projects), Runs and the GitHub tab (repository list and folders).
+
+### Notes
+- Diff in commit details already existed: open a commit and tap a file.
+
 ## [0.37.0] - 2026-12-24
 
 ### Changed

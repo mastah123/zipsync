@@ -366,3 +366,10 @@
 - [ ] On a failed build, the Build sheet shows error cards (first 3). Long lines such as a download address wrap inside the card, none run off the screen.
 - [ ] The same failing task appears once. "Show all N errors" opens the rest and "Show fewer" closes them.
 - [ ] Long-press text in a card to select and copy. "Copy error for Claude", "View full log" and "Share log" still work.
+
+## 0.38.0
+- [ ] History: a commit with a message body (subject plus "- " lines) shows an arrow. Tap it: the lines show as bullets. Tap again: they hide. Tapping the card still opens its menu. A one-line commit has no arrow.
+- [ ] Commit details shows the same lines under the subject.
+- [ ] Build > View full log: steps are cards. Failed steps are red and open. Tap a card to open or close it.
+- [ ] Search "429" keeps only matching lines. Clear it: all cards return. "Next error" jumps to each failed step and wraps around. Copy and Share still work.
+- [ ] Pull down on Projects, Runs and the GitHub tab (repository list and a folder): a spinner shows, then the list reloads.

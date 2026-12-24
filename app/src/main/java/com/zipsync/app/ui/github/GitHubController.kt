@@ -70,6 +70,9 @@ class GitHubController(
     private val stopClone = AtomicBoolean(false)
     private var job: Job? = null
 
+    var refreshing by mutableStateOf(false)
+        private set
+
     val busy: Boolean get() = zipBytes != null || cloneProgress != null
 
     fun consumeMessage() { message = null }
@@ -97,12 +100,15 @@ class GitHubController(
             error = "Add a token in Settings."
             return
         }
+        refreshing = true
         scope.launch {
             try {
                 mine = withContext(Dispatchers.IO) { GitHubApi(key).repositories() }
                 error = null
             } catch (e: Exception) {
                 fail(e)
+            } finally {
+                refreshing = false
             }
         }
     }
@@ -147,16 +153,24 @@ class GitHubController(
         }
     }
 
-    private fun list() {
+    /** Reloads what is shown: your repository list, or the current folder when a repository is open. */
+    fun refresh() {
+        if (repo == null) loadMine() else list(keep = true)
+    }
+
+    private fun list(keep: Boolean = false) {
         val api = api() ?: return
-        entries = null
+        if (!keep) entries = null
+        refreshing = true
         scope.launch {
             try {
                 entries = withContext(Dispatchers.IO) { api.entries(ref, path) }
                 error = null
             } catch (e: Exception) {
-                entries = emptyList()
+                if (!keep) entries = emptyList()
                 fail(e)
+            } finally {
+                refreshing = false
             }
         }
     }

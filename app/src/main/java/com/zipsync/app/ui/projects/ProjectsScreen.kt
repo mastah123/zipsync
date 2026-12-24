@@ -20,6 +20,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -86,8 +87,13 @@ fun ProjectsScreen(model: AppViewModel) {
         },
         bottomBar = { MainNavigation(model) },
     ) { padding ->
+            PullToRefreshBox(
+                isRefreshing = model.refreshingProjects,
+                onRefresh = model::refreshProjects,
+                modifier = Modifier.padding(padding).fillMaxSize(),
+            ) {
             LazyColumn(
-                Modifier.padding(padding).fillMaxSize(),
+                Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -129,6 +135,7 @@ fun ProjectsScreen(model: AppViewModel) {
                         onRemove = { removing = project },
                     )
                 }
+            }
             }
     }
 

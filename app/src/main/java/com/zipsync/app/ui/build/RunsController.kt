@@ -62,14 +62,20 @@ class RunsController(
         return RunsApi(token, repo.owner, repo.repo)
     }
 
+    var refreshing by mutableStateOf(false)
+        private set
+
     fun load(projectId: String) {
         val api = api(projectId) ?: return
+        refreshing = true
         scope.launch {
             try {
                 runs = withContext(Dispatchers.IO) { api.runs() }
                 error = null
             } catch (e: Exception) {
                 error = ErrorText.describe(e, token())
+            } finally {
+                refreshing = false
             }
         }
     }

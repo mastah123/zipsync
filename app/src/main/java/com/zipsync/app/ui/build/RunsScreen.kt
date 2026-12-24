@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -87,14 +88,20 @@ fun RunsScreen(model: AppViewModel, projectId: String) {
                         Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.titleMedium,
                     )
+                    PullToRefreshBox(
+                        isRefreshing = runs.refreshing,
+                        onRefresh = { runs.load(projectId) },
+                        modifier = Modifier.weight(1f),
+                    ) {
                     LazyColumn(
-                        Modifier.weight(1f),
+                        Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         items(list, key = { it.id }) { run ->
                             RunRow(run, run.id in runs.selected, run.id in protected) { runs.toggle(run.id) }
                         }
+                    }
                     }
                     Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { ask = Ask.KEEP }, enabled = !runs.working, modifier = Modifier.weight(1f)) {

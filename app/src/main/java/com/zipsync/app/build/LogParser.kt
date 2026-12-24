@@ -10,6 +10,8 @@ object LogParser {
         """##\[error]|^e: |\berror:|\bERROR\b|FAILED$|^FAILURE:|Exception:|Unresolved reference""",
     )
 
+    fun isError(line: String): Boolean = error.containsMatchIn(line)
+
     fun clean(line: String): String = line.replace(timestamp, "").replace(colour, "")
 
     fun errorLines(lines: Sequence<String>): List<String> {

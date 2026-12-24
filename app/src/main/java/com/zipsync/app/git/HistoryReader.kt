@@ -17,6 +17,8 @@ data class CommitEntry(
     /** Lines added and removed, or -1 when not counted. */
     val added: Int = -1,
     val removed: Int = -1,
+    /** The rest of the commit message after the first line. */
+    val body: String = "",
 ) {
     val shortId: String get() = id.take(7)
 }
@@ -35,6 +37,7 @@ object HistoryReader {
                     CommitEntry(
                         commit.name, commit.shortMessage, commit.commitTime * 1000L, pushed,
                         commit.authorIdent?.name.orEmpty(), added, removed,
+                        CommitBody.rest(commit.fullMessage),
                     )
                 }
             }

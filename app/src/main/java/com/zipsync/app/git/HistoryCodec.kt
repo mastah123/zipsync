@@ -16,6 +16,7 @@ object HistoryCodec {
                 addProperty("author", it.author)
                 addProperty("added", it.added)
                 addProperty("removed", it.removed)
+                addProperty("body", it.body)
             })
         }
     }.toString()
@@ -34,6 +35,7 @@ object HistoryCodec {
                     author = o.get("author")?.asString.orEmpty(),
                     added = o.get("added")?.asInt ?: -1,
                     removed = o.get("removed")?.asInt ?: -1,
+                    body = o.get("body")?.asString.orEmpty(),
                 )
             }
         } catch (e: Exception) {

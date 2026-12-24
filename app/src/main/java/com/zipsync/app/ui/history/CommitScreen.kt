@@ -63,7 +63,10 @@ fun CommitScreen(model: AppViewModel, projectId: String, commitId: String) {
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            entry?.let { Text(it.message, style = MaterialTheme.typography.titleSmall) }
+            entry?.let {
+                Text(it.message, style = MaterialTheme.typography.titleSmall)
+                if (it.body.isNotBlank()) CommitBodyLines(it.body)
+            }
             val files = result
             when {
                 files == null -> LoadingBar("Reading the commit…")
