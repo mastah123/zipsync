@@ -73,6 +73,17 @@ class GitHubController(
     var refreshing by mutableStateOf(false)
         private set
 
+    /** The branch GitHub opens by default. */
+    var defaultBranch by mutableStateOf("")
+        private set
+
+    /** True for your own repository while a branch other than its default one is shown. */
+    val canMakeDefault: Boolean get() {
+        val current = repo ?: return false
+        return ref.isNotEmpty() && ref != defaultBranch &&
+            mine.orEmpty().any { it.fullName.equals("${current.owner}/${current.repo}", ignoreCase = true) }
+    }
+
     val busy: Boolean get() = zipBytes != null || cloneProgress != null
 
     fun consumeMessage() { message = null }
@@ -142,6 +153,7 @@ class GitHubController(
                 val info = withContext(Dispatchers.IO) { GitHubApi(key).repository(target.owner, target.repo) }
                 isPrivate = info.isPrivate
                 ref = info.defaultBranch
+                defaultBranch = info.defaultBranch
                 branches = withContext(Dispatchers.IO) { runCatching { RepoBrowserApi(key, target.owner, target.repo).branches() }.getOrDefault(listOf(ref)) }
                 // Your project may push to another branch than GitHub's default one, so start on that.
                 projectBranch(target.owner, target.repo)?.takeIf { it in branches }?.let { ref = it }
@@ -243,6 +255,24 @@ class GitHubController(
                 fail(e)
             } finally {
                 zipBytes = null
+            }
+        }
+    }
+
+    /** Makes the shown branch the repository's default branch on GitHub. */
+    fun makeDefault() {
+        val current = repo ?: return
+        val key = token() ?: return
+        val branch = ref
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { GitHubApi(key).setDefaultBranch(current.owner, current.repo, branch) }
+                defaultBranch = branch
+                message = "$branch is now the default branch."
+                loadMine()
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                message = ErrorText.describe(e, key) + " Changing the default branch needs Administration: read and write on the token."
             }
         }
     }

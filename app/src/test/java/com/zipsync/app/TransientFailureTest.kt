@@ -26,4 +26,16 @@ class TransientFailureTest {
         assertFalse(TransientFailure.isTransient(failure()))
         assertFalse(TransientFailure.isTransient(failure("Something odd happened")))
     }
+
+    @Test fun rateLimitIsTransient() {
+        assertTrue(TransientFailure.isTransient(failure(
+            "java.io.IOException: Server returned HTTP response code: 429 for URL: https://repo.maven.apache.org/x.jar",
+            "ERROR: Failed to fetch maven artifact org.robolectric:android-all-instrumented:11",
+        )))
+        assertTrue(TransientFailure.isTransient(failure("Too Many Requests")))
+    }
+
+    @Test fun lineNumber429InCodeIsNotTransient() {
+        assertFalse(TransientFailure.isTransient(failure("e: file:///x/A.kt:429:3 Unresolved reference: foo")))
+    }
 }

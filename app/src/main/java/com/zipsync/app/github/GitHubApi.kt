@@ -20,6 +20,12 @@ class GitHubApi(token: String) {
     fun repository(owner: String, repo: String): GitHubRepo =
         GitHubParser.repos("[" + http.get("/repos/$owner/$repo").body + "]").single()
 
+    /** Makes [branch] the default branch. Needs a token with Administration: read and write. */
+    fun setDefaultBranch(owner: String, repo: String, branch: String) {
+        val name = branch.replace("\\", "\\\\").replace("\"", "\\\"")
+        http.patchJson("/repos/$owner/$repo", "{\"default_branch\":\"$name\"}")
+    }
+
     fun repositories(): List<GitHubRepo> {
         val all = mutableListOf<GitHubRepo>()
         for (page in 1..MAX_PAGES) {

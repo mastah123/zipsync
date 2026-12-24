@@ -378,3 +378,10 @@
 - [ ] Turn on Auto update, keep ZipSync open on Details, and push a new build. When "Updated" shows, the Installed row changes to the new version without leaving the screen.
 - [ ] The Build tab shows the note "Updated to x." after the update. If the update fails, it shows "Update failed" and the reason.
 - [ ] Details > Local clone: after a push and build, the changes and ahead/behind lines match the repo without tapping Refresh.
+
+## 0.39.0
+- [ ] Build menu > Releases and tags: releases show newest first with their tags, tags without a release below. Pre-release and Draft chips show when they apply. Pull down refreshes.
+- [ ] Select two rows > Delete selected > confirm: both disappear from GitHub (check on github.com). Cancel in the dialog deletes nothing.
+- [ ] GitHub tab: open your repo, pick `master` in the branch menu when GitHub's default is `main`: "Make master the default branch" shows. Confirm: the message says it is the default, and the button goes away. With a token that lacks Administration, a clear error shows.
+- [ ] The button does not show for other people's repos or when the shown branch is already the default.
+- [ ] Settings > Retry failed builds: the text says "Up to 2 times". Make a build fail with a 429 download error: it is re-run, and the Build tab note says "re-run (1 of 2)". A build with a Kotlin compile error is not re-run.

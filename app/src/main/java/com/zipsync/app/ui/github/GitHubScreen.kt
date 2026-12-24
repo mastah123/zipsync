@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.zipsync.app.install.ApkExport
 import com.zipsync.app.model.ByteSize
 import com.zipsync.app.ui.AppViewModel
+import com.zipsync.app.ui.common.ConfirmDialog
 import com.zipsync.app.ui.common.MainNavigation
 import com.zipsync.app.ui.common.ShowSnackbar
 import com.zipsync.app.ui.common.SkeletonList
@@ -173,6 +174,7 @@ private fun RepoView(model: AppViewModel) {
     val github = model.github
     val context = LocalContext.current
     var picking by remember { mutableStateOf(false) }
+    var makingDefault by remember { mutableStateOf(false) }
     val inner = MaterialTheme.colorScheme.surfaceContainerHigh
     Column(Modifier.fillMaxSize()) {
         BranchRow(github.ref, github.branches, github.isPrivate, github::chooseBranch)
@@ -214,7 +216,16 @@ private fun RepoView(model: AppViewModel) {
                 }
             }
         }
-        Actions(github, onClone = { picking = true }, onShare = { github.zipFile?.let { ApkExport.share(context, it) } }, onSave = { github.zipFile?.let { ApkExport.saveToDownloads(context, it) } })
+        Actions(github, onClone = { picking = true }, onDefault = { makingDefault = true }, onShare = { github.zipFile?.let { ApkExport.share(context, it) } }, onSave = { github.zipFile?.let { ApkExport.saveToDownloads(context, it) } })
+    }
+    if (makingDefault) {
+        ConfirmDialog(
+            title = "Make ${github.ref} the default?",
+            text = "GitHub opens this branch first, and new clones and zips start from it. Other branches are not changed.",
+            action = "Make default",
+            onConfirm = { makingDefault = false; github.makeDefault() },
+            onDismiss = { makingDefault = false },
+        )
     }
     if (picking) {
         FolderPickerDialog(start = "", onPick = { picking = false; github.clone(it) }, onDismiss = { picking = false })
@@ -241,7 +252,7 @@ private fun BranchRow(current: String, branches: List<String>, isPrivate: Boolea
 }
 
 @Composable
-private fun Actions(github: GitHubController, onClone: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
+private fun Actions(github: GitHubController, onClone: () -> Unit, onDefault: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val bytes = github.zipBytes
         val clone = github.cloneProgress
@@ -266,6 +277,11 @@ private fun Actions(github: GitHubController, onClone: () -> Unit, onShare: () -
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = github::downloadZip, enabled = !github.busy, modifier = Modifier.weight(1f)) { Text("Download zip of ${github.ref}") }
             OutlinedButton(onClick = onClone, enabled = !github.busy, modifier = Modifier.weight(1f)) { Text("Clone") }
+        }
+        if (github.canMakeDefault) {
+            OutlinedButton(onClick = onDefault, enabled = !github.busy, modifier = Modifier.fillMaxWidth()) {
+                Text("Make ${github.ref} the default branch")
+            }
         }
     }
 }

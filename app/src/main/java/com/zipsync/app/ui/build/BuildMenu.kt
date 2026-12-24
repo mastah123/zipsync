@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DropdownMenu
@@ -33,6 +34,7 @@ fun BuildMenu(
     onClear: () -> Unit,
     onHistory: () -> Unit,
     onRuns: () -> Unit,
+    onReleases: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -60,6 +62,11 @@ fun BuildMenu(
                 text = { Text("Runs and space") },
                 leadingIcon = { Icon(Icons.Default.Delete, null) },
                 onClick = { open = false; onRuns() },
+            )
+            DropdownMenuItem(
+                text = { Text("Releases and tags") },
+                leadingIcon = { Icon(Icons.Default.Info, null) },
+                onClick = { open = false; onReleases() },
             )
             DropdownMenuItem(
                 text = { Text("Build history") },

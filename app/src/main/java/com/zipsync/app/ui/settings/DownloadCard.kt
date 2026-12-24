@@ -32,7 +32,7 @@ fun DownloadCard(model: AppViewModel) {
         SettingRow(
             icon = Icons.Default.Build,
             title = "Retry failed builds",
-            text = "Once, only after a network failure.",
+            text = "Up to 2 times, after a network failure or rate limit.",
             modifier = Modifier.toggleable(model.autoRerun, role = Role.Switch) { model.chooseAutoRerun(it) },
         ) { Switch(checked = model.autoRerun, onCheckedChange = null) }
         SettingRow(

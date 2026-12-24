@@ -41,6 +41,7 @@ sealed interface Screen {
     data class Commit(val projectId: String, val commitId: String) : Screen
     data class Builds(val projectId: String) : Screen
     data class Runs(val projectId: String) : Screen
+    data class Releases(val projectId: String) : Screen
     data class SettingsPage(val page: com.zipsync.app.ui.settings.SettingsPage) : Screen
     data object Projects : Screen
 }
@@ -100,6 +101,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val github = com.zipsync.app.ui.github.GitHubController(application, viewModelScope, { vault.load() }, { owner, repo ->
         library.projects.firstOrNull { it.repoUrl.contains("$owner/$repo", ignoreCase = true) }?.branch
     })
+    val releases = com.zipsync.app.ui.release.ReleasesController(viewModelScope, { vault.load() }, { library.find(it) })
     val runs = com.zipsync.app.ui.build.RunsController(viewModelScope, { vault.load() }, { library.find(it) })
     val builds = BuildController(application, viewModelScope) { vault.load() }
     val tokens = TokenController(vault, viewModelScope, store)
@@ -363,7 +365,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (form.busy) return
         screen = when {
             screen is Screen.SettingsPage -> Screen.Settings
-            screen is Screen.Log || screen is Screen.Commit || screen is Screen.Builds || screen is Screen.Runs -> Screen.Home
+            screen is Screen.Log || screen is Screen.Commit || screen is Screen.Builds || screen is Screen.Runs || screen is Screen.Releases -> Screen.Home
             (screen is Screen.Form || screen == Screen.Settings) && incoming.pending != null -> Screen.PickProject
             store.setupDone -> {
                 if (screen == Screen.PickProject) incoming.discard()

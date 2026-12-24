@@ -84,18 +84,19 @@ class BuildWatcher(
         FailureInfo("unknown", null, listOf("Couldn't read the log: ${e.message}"), null)
     }
 
-    /** Re-runs the failed jobs once when the failure looks like a network hiccup. Null means: do not retry. */
+    /** Re-runs the failed jobs, up to [MAX_RETRIES] times, when the failure looks like a network hiccup or a rate limit. Null means: do not retry. */
     private fun autoRetry(record: BuildRecord, failure: FailureInfo): BuildRecord? {
-        if (record.autoRetried || !autoRerun() || !TransientFailure.isTransient(failure)) return null
+        if (record.autoRetries >= MAX_RETRIES || !autoRerun() || !TransientFailure.isTransient(failure)) return null
         val failed = record.runs.filter(BuildEvaluator::failed)
         return try {
             failed.forEach { api.rerunFailed(it.id) }
             record.copy(
                 state = BuildState.RUNNING,
                 autoRetried = true,
+                autoRetries = record.autoRetries + 1,
                 failure = null,
                 requiredAttempts = failed.associate { it.id.toString() to it.attempt + 1 },
-                note = "The failure looked like a network problem, so the build was re-run once.",
+                note = "The failure looked like a network problem or a rate limit, so the build was re-run (${record.autoRetries + 1} of $MAX_RETRIES).",
             )
         } catch (e: CancellationException) {
             throw e
@@ -204,5 +205,6 @@ class BuildWatcher(
         const val GIVE_UP_AFTER = 3_600_000L
         const val MAX_FAILURES = 12
         const val PROGRESS_EVERY = 400L
+        const val MAX_RETRIES = 2
     }
 }

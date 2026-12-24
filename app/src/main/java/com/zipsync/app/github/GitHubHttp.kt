@@ -23,6 +23,8 @@ class GitHubHttp(private val token: String) {
 
     fun postJson(path: String, json: String) = request("POST", path, body = json) { }
 
+    fun patchJson(path: String, json: String) = request("PATCH", path, body = json) { }
+
     fun delete(path: String) = request("DELETE", path) { }
 
     /** Downloads logs or artifacts. GitHub answers with a redirect to a signed storage address. */
@@ -73,7 +75,7 @@ class GitHubHttp(private val token: String) {
             connection.setRequestProperty("Authorization", "Bearer $token")
             connection.setRequestProperty("Accept", "application/vnd.github+json")
             connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            if (method == "POST") {
+            if (method == "POST" || method == "PATCH") {
                 connection.doOutput = true
                 if (body == null) {
                     connection.outputStream.close()

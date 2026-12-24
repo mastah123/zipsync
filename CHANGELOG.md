@@ -2,6 +2,15 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.39.0] - 2026-12-25
+
+### Added
+- Releases screen: Build menu > "Releases and tags" lists the releases and tags of the repository (pre-release and draft marked, tags without a release too). Select some and delete them with their tags; it always asks first. Pull to refresh works there.
+- GitHub tab: "Make <branch> the default branch" for your own repositories, with a confirmation. It needs Administration read and write on the token.
+
+### Changed
+- "Retry failed builds" now re-runs up to 2 times and also recognises rate limits (HTTP 429, "Too many requests") and failed Maven downloads as network problems. A real code error is still never re-run.
+
 ## [0.38.1] - 2026-12-25
 
 ### Fixed

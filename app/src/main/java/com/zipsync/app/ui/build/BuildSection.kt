@@ -57,6 +57,7 @@ fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: Buil
             onClear = { confirmClear = true },
             onHistory = { model.show(com.zipsync.app.ui.Screen.Builds(project.id)) },
             onRuns = { model.show(com.zipsync.app.ui.Screen.Runs(project.id)) },
+            onReleases = { model.show(com.zipsync.app.ui.Screen.Releases(project.id)) },
         )
     }
 

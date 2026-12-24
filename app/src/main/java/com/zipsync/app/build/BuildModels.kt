@@ -50,6 +50,8 @@ data class BuildRecord(
     val downloadTotal: Long = 0,
     /** True once ZipSync has re-run this build by itself, so it never does so twice. */
     val autoRetried: Boolean = false,
+    /** How many times the failed jobs were re-run by themselves for this build. */
+    val autoRetries: Int = 0,
     /** When ZipSync saw the build end, in epoch milliseconds. 0 while it is still going. */
     val finishedAt: Long = 0,
     /** True when the watch stopped because the connection failed, so it can resume when the network returns. */
