@@ -70,7 +70,7 @@ object AutoInstaller {
 
     /** Reports the failure and lets the usual "Ready to install" pop-up come back. */
     fun fail(context: Context, projectId: String, name: String, reason: String) {
-        BuildHub.change(projectId) { it.copy(prompted = false, deleteAsked = false) }
+        BuildHub.change(projectId) { it.copy(prompted = false, deleteAsked = false, installRequested = false, note = "Update failed. $reason") }
         BuildNotifications.stage(context, projectId, name, "Update failed. $reason", ongoing = false, always = true)
     }
 }

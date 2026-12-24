@@ -373,3 +373,8 @@
 - [ ] Build > View full log: steps are cards. Failed steps are red and open. Tap a card to open or close it.
 - [ ] Search "429" keeps only matching lines. Clear it: all cards return. "Next error" jumps to each failed step and wraps around. Copy and Share still work.
 - [ ] Pull down on Projects, Runs and the GitHub tab (repository list and a folder): a spinner shows, then the list reloads.
+
+## 0.38.1
+- [ ] Turn on Auto update, keep ZipSync open on Details, and push a new build. When "Updated" shows, the Installed row changes to the new version without leaving the screen.
+- [ ] The Build tab shows the note "Updated to x." after the update. If the update fails, it shows "Update failed" and the reason.
+- [ ] Details > Local clone: after a push and build, the changes and ahead/behind lines match the repo without tapping Refresh.

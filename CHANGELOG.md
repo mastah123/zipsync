@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.38.1] - 2026-12-25
+
+### Fixed
+- After an automatic update, Details kept showing the old "Installed" version until you left and came back. The installed version is now checked again as soon as an install finishes.
+- After an automatic update, the Build tab shows "Updated to x" (or "Update failed ...") as its note, because the APK is deleted and the tab had nothing left to show.
+- Details' clone status (changes, ahead and behind) is read again when a new commit is built and when a build finishes, not only with the Refresh button.
+
 ## [0.38.0] - 2026-12-25
 
 ### Added

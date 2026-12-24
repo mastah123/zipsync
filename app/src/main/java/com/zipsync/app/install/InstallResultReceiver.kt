@@ -26,8 +26,11 @@ class InstallResultReceiver : BroadcastReceiver() {
                 // An automatic update cleans up after itself: the APK is deleted without asking.
                 BuildHub.record(projectId)?.let { record ->
                     ApkCleaner.deleteFiles(record.apks)
-                    BuildHub.change(projectId) { it.copy(apks = emptyList(), deleteAsked = true, prompted = true) }
+                    BuildHub.change(projectId) {
+                        it.copy(apks = emptyList(), deleteAsked = true, prompted = true, installRequested = false, note = if (version.isBlank()) "Updated." else "Updated to $version.")
+                    }
                 }
+                InstallEvents.installed()
                 BuildNotifications.stage(context, projectId, name, if (version.isBlank()) "Updated" else "Updated to $version", ongoing = false)
             }
             else -> AutoInstaller.fail(context, projectId, name, InstallStatusText.failure(status, message))

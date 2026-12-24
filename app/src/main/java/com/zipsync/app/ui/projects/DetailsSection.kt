@@ -61,7 +61,7 @@ fun DetailsSection(
     var pullResult by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     LaunchedEffect(record?.sha, record?.apks) { record?.let(captureVersion) }
-    val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh, networkTick) {
+    val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh, networkTick, record?.sha, record?.state?.active) {
         value = null
         if (fileAccess) value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
     }
