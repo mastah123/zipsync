@@ -162,9 +162,17 @@ private fun RunRow(run: RepoRun, selected: Boolean, current: Boolean, onToggle: 
                 Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(
-                if (run.passed) Icons.Default.CheckCircle else Icons.Default.Warning,
+                when {
+                    !run.finished -> Icons.Default.Refresh
+                    run.passed -> Icons.Default.CheckCircle
+                    else -> Icons.Default.Warning
+                },
                 contentDescription = null,
-                tint = if (run.passed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = when {
+                    !run.finished -> MaterialTheme.colorScheme.tertiary
+                    run.passed -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.error
+                },
             )
         }
     }

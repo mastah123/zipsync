@@ -2,6 +2,15 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.41.0] - 2026-12-25
+
+### Changed
+- Choose project: a zip card on top (name, size, file count), the commit mode as one Default / Manual / Auto switch with icons, Dry run as a Settings-style row, and every project as a card with an icon, a match bar and its percentage. The best match is marked and the list is sorted by match.
+- Failed build: a warning card names the problem and what to do ("Artifact storage is full", "Network problem or rate limit", "GitHub refused the token", "The code did not compile"). Known problems get a button: Free space opens Runs and space, Re-run failed jobs, Open Settings. The raw error cards stay below. All action buttons have icons.
+- Steps are compact cards with the failed step first.
+- Every pop-up shares one look: rounded, on the card color, with an icon above the title (delete and remove pop-ups in red).
+- Runs show a running, passed or failed icon in its own color; Releases show a release or tag-only icon.
+
 ## [0.40.1] - 2026-12-25
 
 ### Fixed

@@ -1,5 +1,9 @@
 package com.zipsync.app.ui.projects
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -19,6 +23,9 @@ import com.zipsync.app.model.RepoUrl
 fun RepoLinkDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     AlertDialog(
+        icon = { DialogIcon(Icons.Default.Edit) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = onDismiss,
         title = { Text("Repository link") },
         text = {

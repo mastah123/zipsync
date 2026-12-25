@@ -1,5 +1,9 @@
 package com.zipsync.app.ui.projects
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -24,6 +28,9 @@ fun LinkDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     var wrong by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
+        icon = { DialogIcon(Icons.Default.Share) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = onDismiss,
         title = { Text("Import from link") },
         text = {

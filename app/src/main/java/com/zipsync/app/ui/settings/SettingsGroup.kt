@@ -1,5 +1,9 @@
 package com.zipsync.app.ui.settings
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -132,6 +136,9 @@ fun EditDialog(
 ) {
     var text by rememberSaveable { mutableStateOf(value) }
     AlertDialog(
+        icon = { DialogIcon(Icons.Default.Edit) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

@@ -1,5 +1,8 @@
 package com.zipsync.app.ui.github
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -322,6 +325,9 @@ private fun Actions(github: GitHubController, onClone: () -> Unit, onCopy: () ->
 private fun ClonedDialog(model: AppViewModel) {
     val cloned = model.github.cloned ?: return
     androidx.compose.material3.AlertDialog(
+        icon = { DialogIcon(Icons.Default.CheckCircle) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = model.github::dismissCloned,
         title = { Text("Cloned ${cloned.name}") },
         text = {
@@ -342,6 +348,9 @@ private fun ClonedDialog(model: AppViewModel) {
 @Composable
 private fun ProjectChoiceDialog(projects: List<com.zipsync.app.model.Project>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     androidx.compose.material3.AlertDialog(
+        icon = { DialogIcon(Icons.Default.Home) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = onDismiss,
         title = { Text("Copy into which project?") },
         text = {

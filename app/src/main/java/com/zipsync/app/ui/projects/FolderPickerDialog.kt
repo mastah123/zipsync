@@ -1,5 +1,7 @@
 package com.zipsync.app.ui.projects
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
 import com.zipsync.app.ui.settings.SettingsGroup
 import com.zipsync.app.ui.settings.NavRow
 import com.zipsync.app.ui.settings.GroupDivider
@@ -55,6 +57,9 @@ fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () ->
     LaunchedEffect(current) { error = null }
     val inner = MaterialTheme.colorScheme.surfaceContainerHighest
     AlertDialog(
+        icon = { DialogIcon(Icons.Default.Home) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = onDismiss,
         title = { Text("Choose folder") },
         text = {

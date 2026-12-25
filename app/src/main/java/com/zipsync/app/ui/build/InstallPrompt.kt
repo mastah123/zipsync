@@ -1,5 +1,7 @@
 package com.zipsync.app.ui.build
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,6 +69,9 @@ private fun ReadyDialog(model: AppViewModel, ready: BuildRecord) {
     LaunchedEffect(installed) { if (installed) dismiss() }
 
     AlertDialog(
+        icon = { DialogIcon(Icons.Default.CheckCircle) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = dismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,6 +111,8 @@ private fun InstalledDialog(model: AppViewModel, record: BuildRecord, fromInstal
     AlertDialog(
         onDismissRequest = keep,
         icon = { Icon(Icons.Default.CheckCircle, contentDescription = null) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         title = { Text(if (fromInstaller) "Back from the installer" else "App installed") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -406,3 +406,10 @@
 - [ ] A project with an older build and no saved version (for example Triplay): Details shows "Installed" with the installed version and the note "Latest version shows after the next build is downloaded."
 - [ ] After the next build of that project is downloaded, "Latest version" and "Installed" both show, also with Auto update on.
 - [ ] A project whose Gradle file has no plain `applicationId` text (computed) still says "Shown after the APK is downloaded."
+
+## 0.41.0
+- [ ] Share a zip to ZipSync: Choose project shows the zip card with name, size and file count. Default / Manual / Auto switch works and Auto shows the commit message note. Dry run row toggles. Each project is a card with a match bar; the best match is first and marked.
+- [ ] A failed build shows the warning card with a title and hint. Storage quota error: "Free space" opens Runs and space. Rate limit: the button re-runs. Compile error: no fix button, "Copy error for Claude" is the main button.
+- [ ] Steps are cards; the failed one is first and red. Tapping opens it on GitHub.
+- [ ] Pop-ups: open each one and check the icon, rounded look and buttons: remove project, remove token, revert a commit, delete runs, delete releases, make default branch, delete APK, ready to install, installed, create a release, commit message detected, wrong project, import from link, repository link, choose repository, choose folder, edit fields in project settings, cloned, copy into which project.
+- [ ] Delete and remove pop-ups have a red icon.

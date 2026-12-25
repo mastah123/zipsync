@@ -3,6 +3,9 @@ package com.zipsync.app.ui.build
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,9 +35,11 @@ import com.zipsync.app.ui.common.ArrowUpRightThick
 fun RunTimeline(record: BuildRecord) {
     if (record.runs.isEmpty()) return
     val context = LocalContext.current
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Steps", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        record.runs.forEach { run ->
+        // A failed step comes first, so the problem is the first thing you see.
+        val ordered = record.runs.sortedByDescending { RunStatus.of(it.status, it.conclusion) == RunStatus.FAILED }
+        ordered.forEach { run ->
             val state = RunStatus.of(run.status, run.conclusion)
             val (icon, tint) = when (state) {
                 RunStatus.PASSED -> Icons.Default.CheckCircle to Color(0xFF2E9E44)
@@ -42,12 +47,18 @@ fun RunTimeline(record: BuildRecord) {
                 RunStatus.RUNNING -> Icons.Default.Refresh to Color(0xFF3B82F6)
                 RunStatus.WAITING -> Icons.Default.Info to MaterialTheme.colorScheme.outline
             }
-            Row(
-                Modifier.fillMaxWidth()
+            val failed = state == RunStatus.FAILED
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable(enabled = run.url.startsWith("https://")) {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(run.url))) }
-                    }
-                    .padding(vertical = 6.dp),
+                    },
+            ) {
+            Row(
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -67,14 +78,7 @@ fun RunTimeline(record: BuildRecord) {
                     modifier = Modifier.size(20.dp),
                 )
             }
-        }
-        if (record.failure != null) {
-            Text(
-                "Failed in ${record.failure.job}" + (record.failure.step?.let { " · $it" } ?: ""),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(start = 30.dp),
-            )
+            }
         }
     }
 }

@@ -1,5 +1,10 @@
 package com.zipsync.app.ui.release
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +54,9 @@ fun ReleaseDialog(model: AppViewModel) {
             val plan = controller.plan(stage, prompt.project.settings.keepReleases, finalTag)
             val count = plan.releases.size + plan.tags.size
             AlertDialog(
+                icon = { DialogIcon(Icons.Default.Add) },
+                shape = DialogStyle.shape,
+                containerColor = DialogStyle.container,
                 onDismissRequest = controller::dismiss,
                 title = { Text("Create a release?") },
                 text = {
@@ -99,6 +107,9 @@ fun ReleaseDialog(model: AppViewModel) {
 @Composable
 private fun Simple(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     AlertDialog(
+        icon = { DialogIcon(Icons.Default.Info) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = onClose,
         title = { Text(title) },
         text = content,

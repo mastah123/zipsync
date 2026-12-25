@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -123,6 +125,12 @@ private fun ReleaseRowCard(row: ReleaseRow, selected: Boolean, onToggle: () -> U
     Card(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = selected, onCheckedChange = null)
+            Icon(
+                if (row.hasRelease) Icons.Default.CheckCircle else Icons.Default.Info,
+                contentDescription = if (row.hasRelease) "Release" else "Tag only",
+                tint = if (row.hasRelease) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(start = 8.dp),
+            )
             Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(row.tag, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val subtitle = if (row.createdAt > 0) RelativeTime.format(row.createdAt, System.currentTimeMillis()) else "Tag only, no release"

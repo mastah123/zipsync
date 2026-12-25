@@ -1,5 +1,9 @@
 package com.zipsync.app.ui.importzip
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +23,9 @@ fun WrongProjectDialog(model: AppViewModel, project: Project, session: ImportSes
     if (session.mismatchAccepted || session.stage !is ImportStage.Review) return
     val other = verdict.other
     AlertDialog(
+        icon = { DialogIcon(Icons.Default.Warning) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = {},
         title = { Text("This zip may be for another project") },
         text = {

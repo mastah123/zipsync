@@ -1,5 +1,8 @@
 package com.zipsync.app.ui.importzip
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,6 +75,9 @@ fun ReviewTop(model: AppViewModel, session: ImportSession, review: ImportStage.R
 
     if (askCommit && detected != null) {
         AlertDialog(
+            icon = { DialogIcon(Icons.Default.Edit) },
+            shape = DialogStyle.shape,
+            containerColor = DialogStyle.container,
             onDismissRequest = { askCommit = false },
             title = { Text("Commit message detected") },
             text = { Text("COMMIT_MESSAGE.txt says:\n\n\"$detected\"\n\nCommit and push now with this message?") },

@@ -1,5 +1,7 @@
 package com.zipsync.app.ui.projects
 
+import com.zipsync.app.ui.common.DialogIcon
+import com.zipsync.app.ui.common.DialogStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +38,9 @@ fun RepoPickerDialog(repos: List<GitHubRepo>?, onPick: (GitHubRepo) -> Unit, onL
     var query by remember { mutableStateOf("") }
     val inner = MaterialTheme.colorScheme.surfaceContainerHighest
     AlertDialog(
+        icon = { DialogIcon(Icons.Default.Search) },
+        shape = DialogStyle.shape,
+        containerColor = DialogStyle.container,
         onDismissRequest = onDismiss,
         title = { Text("Choose repository") },
         text = {
