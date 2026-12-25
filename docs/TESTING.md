@@ -400,3 +400,9 @@
 - [ ] The review's commit changes only the copied files. Ignored folders (for example build) and the .git folder are not touched.
 - [ ] A chosen file with the same path as one in the project shows as changed. A private repo of yours works with the token.
 - [ ] Choosing a project of another name may show the wrong-project warning; accepting it continues.
+
+## 0.40.1
+- [ ] Open Details of a big project: Branch, Current branch and Last commit show quickly. "Uncommitted files" says "Counting…" and then the number. Pull and Refresh are greyed until then.
+- [ ] A project with an older build and no saved version (for example Triplay): Details shows "Installed" with the installed version and the note "Latest version shows after the next build is downloaded."
+- [ ] After the next build of that project is downloaded, "Latest version" and "Installed" both show, also with Auto update on.
+- [ ] A project whose Gradle file has no plain `applicationId` text (computed) still says "Shown after the APK is downloaded."

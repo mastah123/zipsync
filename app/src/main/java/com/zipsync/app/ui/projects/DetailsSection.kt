@@ -32,6 +32,7 @@ import com.zipsync.app.build.BuildRecord
 import com.zipsync.app.git.ErrorText
 import com.zipsync.app.git.RepoManager
 import com.zipsync.app.git.RepoStatus
+import com.zipsync.app.model.ApplicationId
 import com.zipsync.app.model.Project
 import com.zipsync.app.model.SettingsSummary
 import com.zipsync.app.ui.build.ProjectStatus
@@ -63,8 +64,13 @@ fun DetailsSection(
     LaunchedEffect(record?.sha, record?.apks) { record?.let(captureVersion) }
     val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh, networkTick, record?.sha, record?.state?.active) {
         value = null
-        if (fileAccess) value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
+        if (fileAccess) {
+            // Branch and last commit show at once. Counting changed files can take long in a big folder.
+            value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).quickStatus(File(project.folder)) } }
+            if (value?.isSuccess == true) value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
+        }
     }
+    val counted = status?.let { it.isFailure || it.getOrNull()?.changedFiles != -1 } == true
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val chip = ProjectStatus.of(record, false)
         DetailCard(
@@ -92,7 +98,14 @@ fun DetailsSection(
                         DetailRow("Installed", "${installed.label} · ${VersionCompare.relation(installed.code, record.versionCode)}")
                     }
                 } else {
-                    Text("Shown after the APK is downloaded.", style = MaterialTheme.typography.bodySmall)
+                    // The APK is gone, so the package name comes from the project's Gradle file instead.
+                    val guess = remember(project.folder, fileAccess) { if (fileAccess) ApplicationId.find(File(project.folder)) else null }
+                    val installed = rememberInstalledVersion(guess)
+                    if (installed != null) DetailRow("Installed", installed.label)
+                    Text(
+                        if (guess != null) "Latest version shows after the next build is downloaded." else "Shown after the APK is downloaded.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
         }
@@ -100,7 +113,7 @@ fun DetailsSection(
             title = "Local clone",
             icon = Icons.Default.Info,
             actions = {
-                CardAction(ArrowDownThick, "Pull latest", enabled = fileAccess && status != null && !pulling) {
+                CardAction(ArrowDownThick, "Pull latest", enabled = fileAccess && counted && !pulling) {
                     pulling = true
                     scope.launch {
                         pullResult = onPull()
@@ -108,7 +121,7 @@ fun DetailsSection(
                         refresh++
                     }
                 }
-                CardAction(Icons.Default.Refresh, "Refresh", enabled = fileAccess && status != null) { refresh++ }
+                CardAction(Icons.Default.Refresh, "Refresh", enabled = fileAccess && counted) { refresh++ }
             },
         ) {
             if (pulling) Text("Pulling from GitHub…", style = MaterialTheme.typography.bodySmall)
@@ -124,7 +137,7 @@ fun DetailsSection(
                     onSuccess = {
                         DetailRow("Current branch", it.branch)
                         DetailRow("Last commit", it.lastCommit ?: "none yet")
-                        DetailRow("Uncommitted files", it.changedFiles.toString())
+                        DetailRow("Uncommitted files", if (it.changedFiles < 0) "Counting…" else it.changedFiles.toString())
                     },
                     onFailure = { Text(ErrorText.describe(it, null)) },
                 )

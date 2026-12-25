@@ -53,6 +53,13 @@ class RepoManager(private val token: String?) {
         .call()
         .map { Repository.shortenRefName(it.name) }
 
+    /** Branch and last commit only. Quick, because it does not look at the files. [RepoStatus.changedFiles] is -1. */
+    fun quickStatus(folder: File): RepoStatus = GitAccess.open(folder).use { git ->
+        val repository = git.repository
+        val head = repository.resolve(Constants.HEAD)
+        RepoStatus(repository.branch ?: "(unknown)", head?.let { repository.parseCommit(it).shortMessage }, -1)
+    }
+
     fun status(folder: File): RepoStatus = GitAccess.open(folder).use { git ->
         val repository = git.repository
         val head = repository.resolve(Constants.HEAD)

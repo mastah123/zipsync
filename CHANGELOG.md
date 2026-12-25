@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.40.1] - 2026-12-25
+
+### Fixed
+- Details: Local clone showed grey bars for a long time on big projects, because counting changed files has to read the whole folder. Branch and last commit now show first, and "Uncommitted files" says "Counting…" until it is done. Pull and Refresh wait for the count.
+- Details: for a build whose APK is already gone and whose version was never saved, "Installed" now shows, using the app's package name from the project's Gradle file (`applicationId`). "Latest version" shows after the next build is downloaded.
+
 ## [0.40.0] - 2026-12-25
 
 ### Added
