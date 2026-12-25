@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.40.0] - 2026-12-25
+
+### Added
+- Build history chart: at the top of Build > Build history, the pass rate, passed/total, average and longest time, and one bar per build (green passed, red failed, height is the build time, oldest on the left).
+- Copy files from a repository into a project: in the GitHub tab tap "Select files", tick files or folders (the choice stays while you move between folders), then "Copy N to a project". ZipSync downloads the branch, adds the chosen files to the project's current files and opens the normal import review. Same paths are replaced, nothing else changes, and the commit is always Manual so you confirm it.
+
 ## [0.39.1] - 2026-12-25
 
 ### Fixed

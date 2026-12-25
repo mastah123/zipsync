@@ -84,6 +84,25 @@ class GitHubController(
             mine.orEmpty().any { it.fullName.equals("${current.owner}/${current.repo}", ignoreCase = true) }
     }
 
+    /** True while you choose files to copy into a project. */
+    var selecting by mutableStateOf(false)
+        private set
+    var picked by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    fun toggleSelecting() {
+        selecting = !selecting
+        picked = emptySet()
+    }
+
+    fun togglePick(path: String) {
+        picked = if (path in picked) picked - path else picked + path
+    }
+
+    fun say(text: String) {
+        message = text
+    }
+
     val busy: Boolean get() = zipBytes != null || cloneProgress != null
 
     fun consumeMessage() { message = null }
@@ -227,7 +246,7 @@ class GitHubController(
             busy -> return true
             viewing != null -> { viewing = null; viewText = null }
             path.isNotEmpty() -> { path = path.substringBeforeLast('/', ""); list() }
-            repo != null -> { repo = null; entries = null; error = null; zipFile = null }
+            repo != null -> { repo = null; entries = null; error = null; zipFile = null; selecting = false; picked = emptySet() }
             else -> return false
         }
         return true
@@ -255,6 +274,31 @@ class GitHubController(
                 fail(e)
             } finally {
                 zipBytes = null
+            }
+        }
+    }
+
+    /** Downloads the shown branch as a zip for copying files out of it, then calls [onReady] with the file. */
+    fun fetchSource(onReady: (File) -> Unit) {
+        val current = repo ?: return
+        val api = api() ?: return
+        if (busy) return
+        val target = File(context.cacheDir, "repocopy").apply { mkdirs() }.resolve(RepoRef.zipName(current.owner, current.repo, ref))
+        stopZip.set(false)
+        zipBytes = 0
+        job = scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    api.downloadZip(ref, target) { bytes ->
+                        if (stopZip.get()) throw IOException("Download cancelled.")
+                        zipBytes = bytes
+                    }
+                }
+                zipBytes = null
+                onReady(target)
+            } catch (e: Exception) {
+                zipBytes = null
+                fail(e)
             }
         }
     }

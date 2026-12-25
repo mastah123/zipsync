@@ -36,6 +36,7 @@ import com.zipsync.app.build.BuildHub
 import com.zipsync.app.data.BuildLogStore
 import com.zipsync.app.model.BuildLog
 import com.zipsync.app.model.BuildLogEntry
+import com.zipsync.app.model.BuildStats
 import com.zipsync.app.model.ByteSize
 import com.zipsync.app.model.DurationText
 import com.zipsync.app.model.RelativeTime
@@ -79,6 +80,7 @@ fun BuildHistoryScreen(model: AppViewModel, projectId: String) {
                 contentPadding = PaddingValues(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                item(key = "chart") { BuildChart(remember(entries) { BuildStats.of(entries) }) }
                 items(entries, key = { "${it.sha}-${it.startedAt}" }) { BuildRow(it) }
             }
         }

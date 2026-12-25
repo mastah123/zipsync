@@ -244,6 +244,35 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Home
     }
 
+    /** Copies the files chosen in the GitHub tab into a project, then opens the normal review. Always Manual. */
+    fun copyFilesInto(projectId: String) {
+        val project = library.find(projectId) ?: return
+        val picked = github.picked
+        if (picked.isEmpty()) return
+        val name = github.repo?.repo ?: "repo"
+        github.fetchSource { source ->
+            viewModelScope.launch {
+                try {
+                    val target = java.io.File(getApplication<Application>().cacheDir, "incoming/${java.util.UUID.randomUUID()}.zip")
+                    val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.zipsync.app.zip.RepoCopy.merge(java.io.File(project.folder), source, picked, target)
+                    }
+                    source.delete()
+                    if (result.copied == 0) {
+                        target.delete()
+                        github.say("None of the chosen files were found.")
+                        return@launch
+                    }
+                    github.toggleSelecting()
+                    importInto(projectId, IncomingZip(target, "$name files.zip", Uri.fromFile(target)), CommitMode.MANUAL)
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    github.say(e.message ?: "Couldn't copy the files.")
+                }
+            }
+        }
+    }
+
     fun importInto(projectId: String, zip: IncomingZip, mode: CommitMode?, dryRun: Boolean = false) {
         val project = library.find(projectId) ?: return
         if (!imports.start(project, zip, mode ?: project.settings.commitMode, dryRun)) return

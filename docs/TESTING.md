@@ -392,3 +392,11 @@
 - [ ] Builds made before this release may still say "Shown after the APK is downloaded" until their next build.
 - [ ] An app with no launcher icon cannot be seen by ZipSync: "Installed" stays hidden for it.
 - [ ] Play Protect still accepts the install of this build. If it blocks it, tell me and the `<queries>` block in the manifest can be removed.
+
+## 0.40.0
+- [ ] Build > Build history: a card on top shows pass rate, passed/total, average and longest time, and bars. Failed builds are red. With one build there is a single bar. Rows below are unchanged.
+- [ ] GitHub tab > open a repo > Select files: checkboxes appear. Tick a file, go into a folder, tick another: the counter keeps both. "Cancel selecting" clears them.
+- [ ] "Copy 2 to a project": pick a project. A download counter shows, then the import review opens with only those files as added or changed, and nothing of the project removed. Commit is Manual.
+- [ ] The review's commit changes only the copied files. Ignored folders (for example build) and the .git folder are not touched.
+- [ ] A chosen file with the same path as one in the project shows as changed. A private repo of yours works with the token.
+- [ ] Choosing a project of another name may show the wrong-project warning; accepting it continues.

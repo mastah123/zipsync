@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -175,6 +177,7 @@ private fun RepoView(model: AppViewModel) {
     val context = LocalContext.current
     var picking by remember { mutableStateOf(false) }
     var makingDefault by remember { mutableStateOf(false) }
+    var choosing by remember { mutableStateOf(false) }
     val inner = MaterialTheme.colorScheme.surfaceContainerHigh
     Column(Modifier.fillMaxSize()) {
         BranchRow(github.ref, github.branches, github.isPrivate, github::chooseBranch)
@@ -185,6 +188,12 @@ private fun RepoView(model: AppViewModel) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (github.viewing == null && !github.entries.isNullOrEmpty()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                TextButton(onClick = github::toggleSelecting) { Text(if (github.selecting) "Cancel selecting" else "Select files") }
+                if (github.selecting) Text("${github.picked.size} chosen", style = MaterialTheme.typography.bodySmall)
+            }
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(12.dp)) {
             val text = github.viewText
@@ -204,19 +213,37 @@ private fun RepoView(model: AppViewModel) {
                     LazyColumn {
                         itemsIndexed(entries, key = { _, entry -> entry.path }) { index, entry ->
                             if (index > 0) GroupDivider()
-                            NavRow(
-                                icon = if (entry.isFolder) Icons.Default.Home else Icons.Default.Info,
-                                title = entry.name,
-                                subtitle = if (entry.isFolder) null else ByteSize.format(entry.size),
-                                onClick = { github.enter(entry) },
-                            )
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                if (github.selecting) {
+                                    Checkbox(
+                                        checked = entry.path in github.picked,
+                                        onCheckedChange = { github.togglePick(entry.path) },
+                                        modifier = Modifier.padding(start = 4.dp),
+                                    )
+                                }
+                                Box(Modifier.weight(1f)) {
+                                    NavRow(
+                                        icon = if (entry.isFolder) Icons.Default.Home else Icons.Default.Info,
+                                        title = entry.name,
+                                        subtitle = if (entry.isFolder) null else ByteSize.format(entry.size),
+                                        onClick = { github.enter(entry) },
+                                    )
+                                }
+                            }
                         }
                     }
                   }
                 }
             }
         }
-        Actions(github, onClone = { picking = true }, onDefault = { makingDefault = true }, onShare = { github.zipFile?.let { ApkExport.share(context, it) } }, onSave = { github.zipFile?.let { ApkExport.saveToDownloads(context, it) } })
+        Actions(github, onClone = { picking = true }, onCopy = { choosing = true }, onDefault = { makingDefault = true }, onShare = { github.zipFile?.let { ApkExport.share(context, it) } }, onSave = { github.zipFile?.let { ApkExport.saveToDownloads(context, it) } })
+    }
+    if (choosing) {
+        ProjectChoiceDialog(
+            projects = model.library.projects,
+            onPick = { choosing = false; model.copyFilesInto(it) },
+            onDismiss = { choosing = false },
+        )
     }
     if (makingDefault) {
         ConfirmDialog(
@@ -252,7 +279,7 @@ private fun BranchRow(current: String, branches: List<String>, isPrivate: Boolea
 }
 
 @Composable
-private fun Actions(github: GitHubController, onClone: () -> Unit, onDefault: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
+private fun Actions(github: GitHubController, onClone: () -> Unit, onCopy: () -> Unit, onDefault: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val bytes = github.zipBytes
         val clone = github.cloneProgress
@@ -277,6 +304,11 @@ private fun Actions(github: GitHubController, onClone: () -> Unit, onDefault: ()
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = github::downloadZip, enabled = !github.busy, modifier = Modifier.weight(1f)) { Text("Download zip of ${github.ref}") }
             OutlinedButton(onClick = onClone, enabled = !github.busy, modifier = Modifier.weight(1f)) { Text("Clone") }
+        }
+        if (github.selecting && github.picked.isNotEmpty() && bytes == null) {
+            Button(onClick = onCopy, enabled = !github.busy, modifier = Modifier.fillMaxWidth()) {
+                Text("Copy ${github.picked.size} to a project")
+            }
         }
         if (github.canMakeDefault) {
             OutlinedButton(onClick = onDefault, enabled = !github.busy, modifier = Modifier.fillMaxWidth()) {
@@ -303,5 +335,30 @@ private fun ClonedDialog(model: AppViewModel) {
             else TextButton(onClick = model.github::dismissCloned) { Text("Done") }
         },
         dismissButton = { if (cloned.mine) TextButton(onClick = model.github::dismissCloned) { Text("Not now") } },
+    )
+}
+
+/** Asks which project the chosen files go into. They are copied, then reviewed like any import; nothing is committed yet. */
+@Composable
+private fun ProjectChoiceDialog(projects: List<com.zipsync.app.model.Project>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Copy into which project?") },
+        text = {
+            Column {
+                Text(
+                    "The files are added to the project, then you review them. Same paths are replaced. Nothing is committed until you confirm.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (projects.isEmpty()) Text("No projects yet.", Modifier.padding(top = 12.dp))
+                projects.forEach { project ->
+                    TextButton(onClick = { onPick(project.id) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(project.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
