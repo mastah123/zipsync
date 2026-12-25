@@ -126,14 +126,16 @@ class BuildController(
 
     /** Remembers the version inside the downloaded APK, so it can still be shown after the APK is deleted. */
     fun captureVersion(record: BuildRecord) {
-        if (record.packageName != null || record.apks.none { ProjectKind.isApk(it) }) return
+        if (record.packageName != null) return
         scope.launch { captureNow(record) }
     }
 
     private suspend fun captureNow(record: BuildRecord) {
         if (record.packageName != null) return
         val version = withContext(Dispatchers.IO) {
-            record.apks.firstOrNull { ProjectKind.isApk(it) && File(it).isFile }?.let { ApkStatus.archive(context, it) }
+            // The build's own APK first, then a saved download of the same commit, in case the APK was deleted.
+            val saved = ApkHistory.list(context.filesDir, record.projectId).filter { record.sha.startsWith(it.sha) }.map { it.path }
+            (record.apks + saved).firstOrNull { ProjectKind.isApk(it) && File(it).isFile }?.let { ApkStatus.archive(context, it) }
         } ?: return
         BuildHub.change(record.projectId) {
             if (it.sha == record.sha) {

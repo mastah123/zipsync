@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.39.1] - 2026-12-25
+
+### Fixed
+- Details never showed the "Installed" version of other apps. Android 11 and newer hide other apps from ZipSync unless they are declared, and ZipSync declared none. The manifest now declares apps with a launcher icon, which covers the apps it builds. This also fixes the "already installed" check used by Auto update and the install pop-up.
+- With Auto update the APK is deleted before Details was ever opened, so the version was never read and Details said "Shown after the APK is downloaded." The version is now saved as soon as the build is downloaded.
+- Details can also read the version from a saved earlier download of the same commit.
+- The Details row is named "Latest version" next to "Installed".
+
 ## [0.39.0] - 2026-12-25
 
 ### Added

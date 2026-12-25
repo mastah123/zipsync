@@ -85,7 +85,7 @@ fun DetailsSection(
                 record.sizeLabel()?.let { DetailRow("Size", it) }
                 if (record.packageName != null) {
                     val version = ApkVersion(record.packageName, record.versionName, record.versionCode)
-                    DetailRow("Version", version.label)
+                    DetailRow("Latest version", version.label)
                     // Android only lets ZipSync see its own installation, not other apps.
                     val installed = rememberInstalledVersion(record.packageName)
                     if (installed != null) {

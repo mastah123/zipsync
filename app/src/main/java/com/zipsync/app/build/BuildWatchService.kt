@@ -3,6 +3,7 @@ package com.zipsync.app.build
 import com.zipsync.app.data.AppStore
 import com.zipsync.app.git.ErrorText
 import com.zipsync.app.github.RunsApi
+import com.zipsync.app.install.ApkStatus
 import com.zipsync.app.install.AutoInstaller
 import com.zipsync.app.model.ByteSize
 import com.zipsync.app.model.ProjectKind
@@ -78,6 +79,7 @@ class BuildWatchService : Service() {
                 if (!muted) BuildNotifications.result(this@BuildWatchService, result)
                 // Installs after the result notification, which it then replaces with its own progress.
                 val apk = result.apks.firstOrNull { ProjectKind.isApk(it) }
+                if (apk != null) rememberVersion(result, apk)
                 if (project?.settings?.autoUpdate == true && result.state == BuildState.PASSED && apk != null) {
                     AutoInstaller.start(this@BuildWatchService, result, apk)
                 }
@@ -92,6 +94,18 @@ class BuildWatchService : Service() {
             scope.launch {
                 if (jobs[projectId]?.second == job) jobs.remove(projectId)
                 stopWhenIdle()
+            }
+        }
+    }
+
+    /** Saves the version inside the APK now, because an automatic update deletes the file before anyone opens Details. */
+    private fun rememberVersion(result: BuildRecord, apk: String) {
+        val version = ApkStatus.archive(this, apk) ?: return
+        BuildHub.change(result.projectId) {
+            if (it.sha == result.sha && it.packageName == null) {
+                it.copy(packageName = version.packageName, versionName = version.name, versionCode = version.code)
+            } else {
+                it
             }
         }
     }

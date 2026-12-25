@@ -385,3 +385,10 @@
 - [ ] GitHub tab: open your repo, pick `master` in the branch menu when GitHub's default is `main`: "Make master the default branch" shows. Confirm: the message says it is the default, and the button goes away. With a token that lacks Administration, a clear error shows.
 - [ ] The button does not show for other people's repos or when the shown branch is already the default.
 - [ ] Settings > Retry failed builds: the text says "Up to 2 times". Make a build fail with a 429 download error: it is re-run, and the Build tab note says "re-run (1 of 2)". A build with a Kotlin compile error is not re-run.
+
+## 0.39.1
+- [ ] Install the new build over the old one, then open a project whose app is installed: Details > Latest build shows "Latest version" and "Installed" with the comparison (up to date, older or newer).
+- [ ] With Auto update on, let a build finish and update the app: Details still shows "Latest version" and "Installed" afterwards, although the APK was deleted.
+- [ ] Builds made before this release may still say "Shown after the APK is downloaded" until their next build.
+- [ ] An app with no launcher icon cannot be seen by ZipSync: "Installed" stays hidden for it.
+- [ ] Play Protect still accepts the install of this build. If it blocks it, tell me and the `<queries>` block in the manifest can be removed.
