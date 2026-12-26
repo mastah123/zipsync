@@ -10,6 +10,7 @@ import com.zipsync.app.ui.history.CommitScreen
 import com.zipsync.app.ui.build.BuildHistoryScreen
 import com.zipsync.app.ui.build.RunsScreen
 import com.zipsync.app.ui.release.ReleasesScreen
+import com.zipsync.app.ui.storage.StorageScreen
 import com.zipsync.app.ui.github.GitHubScreen
 import com.zipsync.app.ui.release.ReleaseDialog
 import com.zipsync.app.ui.settings.SettingsPageScreen
@@ -55,6 +56,7 @@ private fun AppContent(model: AppViewModel) {
         is Screen.Builds -> BuildHistoryScreen(model, screen.projectId)
         is Screen.Runs -> RunsScreen(model, screen.projectId)
         is Screen.Releases -> ReleasesScreen(model, screen.projectId)
+        Screen.Storage -> StorageScreen(model)
         Screen.Projects -> ProjectsScreen(model)
     }
     InstallPrompt(model)

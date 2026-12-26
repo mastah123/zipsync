@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.DropdownMenu
@@ -54,6 +55,8 @@ fun SettingsScreen(model: AppViewModel) {
         Text("Preferences", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
         SettingsGroup {
             NavRow(Icons.Default.Build, "Builds and downloads", { open(SettingsPage.BUILDS) })
+            GroupDivider()
+            NavRow(Icons.Default.Delete, "Storage", { model.show(Screen.Storage) }, value = model.storage.summary(model.storageWarnMb))
             GroupDivider()
             ThemeRow(model)
         }

@@ -41,6 +41,16 @@ class AppStore(context: Context) {
         get() = prefs.getInt(KEY_CLEANUP_KEEP, 3)
         set(value) = prefs.edit().putInt(KEY_CLEANUP_KEEP, value.coerceIn(1, 20)).apply()
 
+    /** Also delete the repository's Actions caches in the clean-up after a build. */
+    var cleanCaches: Boolean
+        get() = prefs.getBoolean(KEY_CLEAN_CACHES, false)
+        set(value) = prefs.edit().putBoolean(KEY_CLEAN_CACHES, value).apply()
+
+    /** Warn when artifacts on GitHub use this many megabytes. */
+    var storageWarnMb: Int
+        get() = prefs.getInt(KEY_STORAGE_WARN, 1024).coerceIn(100, 20_000)
+        set(value) = prefs.edit().putInt(KEY_STORAGE_WARN, value.coerceIn(100, 20_000)).apply()
+
     /** Which artifacts to download: "signed", "debug" or "both". */
     var artifactMode: String
         get() = prefs.getString(KEY_ARTIFACTS, "signed") ?: "signed"
@@ -127,6 +137,8 @@ class AppStore(context: Context) {
         const val KEY_KEEP = "keepBuilds"
         const val KEY_CLEANUP = "cleanupMode"
         const val KEY_CLEANUP_KEEP = "cleanupKeep"
+        const val KEY_CLEAN_CACHES = "cleanCaches"
+        const val KEY_STORAGE_WARN = "storageWarnMb"
         const val KEY_CONFIRM = "confirmAlert"
         const val KEY_ARTIFACTS = "artifactMode"
         const val KEY_RECHECK = "autoRecheck"

@@ -3,6 +3,7 @@ package com.zipsync.app.build
 import com.zipsync.app.data.AppStore
 import com.zipsync.app.git.ErrorText
 import com.zipsync.app.github.RunsApi
+import com.zipsync.app.github.StorageApi
 import com.zipsync.app.install.ApkStatus
 import com.zipsync.app.install.AutoInstaller
 import com.zipsync.app.model.ByteSize
@@ -110,22 +111,42 @@ class BuildWatchService : Service() {
         }
     }
 
-    /** Deletes older runs or artifacts on GitHub once a build has passed and been downloaded. */
+    /** Deletes older runs or artifacts, and the Actions caches if asked, once a build has passed and been downloaded. */
     private fun cleanUp(result: BuildRecord, store: AppStore) {
         val mode = CleanupMode.of(store.cleanupMode)
         val token = TokenVault(this).load()
-        if (mode == CleanupMode.OFF || token == null) return
+        if ((mode == CleanupMode.OFF && !store.cleanCaches) || token == null) return
         try {
-            val api = RunsApi(token, result.owner, result.repo)
-            val targets = RunCleanup.plan(api.runs(), store.cleanupKeep, result.runs.map { it.id }.toSet(), includeFailed = false)
-                .let { if (mode == CleanupMode.ARTIFACTS) RunCleanup.withArtifacts(it) else it }
-            if (targets.isEmpty()) return
-            val done = RunCleanup.apply(api, targets, mode) { ErrorText.describe(it, token) }
-            val text = when {
-                done.error != null -> "Cleanup problem. ${done.error}"
-                else -> "Freed ${ByteSize.format(done.freedBytes)} on GitHub (${targets.size} old builds)."
+            var freed = 0L
+            var builds = 0
+            var error: String? = null
+            if (mode != CleanupMode.OFF) {
+                val api = RunsApi(token, result.owner, result.repo)
+                val targets = RunCleanup.plan(api.runs(), store.cleanupKeep, result.runs.map { it.id }.toSet(), includeFailed = false)
+                    .let { if (mode == CleanupMode.ARTIFACTS) RunCleanup.withArtifacts(it) else it }
+                if (targets.isNotEmpty()) {
+                    val done = RunCleanup.apply(api, targets, mode) { ErrorText.describe(it, token) }
+                    freed += done.freedBytes
+                    builds = targets.size
+                    error = done.error
+                }
             }
-            if (done.error != null) BuildNotifications.stage(this, result.projectId, result.projectName, text, ongoing = false, always = true)
+            var caches = 0
+            if (store.cleanCaches) {
+                val storage = StorageApi(token, "${result.owner}/${result.repo}")
+                storage.caches().forEach { cache ->
+                    runCatching { storage.deleteCache(cache.id) }.onSuccess { caches++; freed += cache.size }
+                }
+            }
+            if (builds == 0 && caches == 0 && error == null) return
+            val text = when {
+                error != null -> "Cleanup problem. $error"
+                else -> "Freed ${ByteSize.format(freed)} on GitHub (${listOfNotNull(
+                    "$builds old builds".takeIf { builds > 0 },
+                    "$caches caches".takeIf { caches > 0 },
+                ).joinToString(", ")})."
+            }
+            if (error != null) BuildNotifications.stage(this, result.projectId, result.projectName, text, ongoing = false, always = true)
             BuildHub.change(result.projectId) { it.copy(note = it.note ?: text) }
         } catch (e: Exception) {
             BuildNotifications.stage(this, result.projectId, result.projectName, "Cleanup problem. ${ErrorText.describe(e, token)}", ongoing = false, always = true)

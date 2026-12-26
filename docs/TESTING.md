@@ -413,3 +413,13 @@
 - [ ] Steps are cards; the failed one is first and red. Tapping opens it on GitHub.
 - [ ] Pop-ups: open each one and check the icon, rounded look and buttons: remove project, remove token, revert a commit, delete runs, delete releases, make default branch, delete APK, ready to install, installed, create a release, commit message detected, wrong project, import from link, repository link, choose repository, choose folder, edit fields in project settings, cloned, copy into which project.
 - [ ] Delete and remove pop-ups have a red icon.
+
+## 0.42.0
+- [ ] Settings > Storage: the row shows the artifact total after a scan. Opening the page scans; a progress bar shows "Looking at x of y repositories".
+- [ ] Repos are sorted biggest first. Tap one to see its newest artifacts and biggest caches. A repo without Actions access shows "No access" and cannot be opened.
+- [ ] Totals card: artifacts and caches. Change "Warn when artifacts reach" below the total: the card turns red and says over the limit, or green.
+- [ ] Keep 3, caches off: the button says how much Clean up all frees. Tap it: the pop-up counts artifacts and repositories. Cancel deletes nothing. Delete: a message shows how much was freed and the page scans again.
+- [ ] Switch "Also delete caches" on: the button's size grows by the cache size, and caches are gone after cleaning.
+- [ ] Settings > Builds and downloads > Clean up GitHub after a build: the same keep count applies. With caches on and a passing build, the build note says how many caches were freed.
+- [ ] A failed build with the quota error: the Free space button opens Storage.
+- [ ] Back from Storage returns to Settings.

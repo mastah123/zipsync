@@ -42,6 +42,7 @@ sealed interface Screen {
     data class Builds(val projectId: String) : Screen
     data class Runs(val projectId: String) : Screen
     data class Releases(val projectId: String) : Screen
+    data object Storage : Screen
     data class SettingsPage(val page: com.zipsync.app.ui.settings.SettingsPage) : Screen
     data object Projects : Screen
 }
@@ -76,6 +77,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var cleanupKeep by mutableStateOf(store.cleanupKeep)
         private set
+    var cleanCaches by mutableStateOf(store.cleanCaches)
+        private set
+    var storageWarnMb by mutableStateOf(store.storageWarnMb)
+        private set
     var confirmAlert by mutableStateOf(store.confirmAlert)
         private set
     var autoRecheck by mutableStateOf(store.autoRecheck)
@@ -101,6 +106,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val github = com.zipsync.app.ui.github.GitHubController(application, viewModelScope, { vault.load() }, { owner, repo ->
         library.projects.firstOrNull { it.repoUrl.contains("$owner/$repo", ignoreCase = true) }?.branch
     })
+    val storage = com.zipsync.app.ui.storage.StorageController(viewModelScope) { vault.load() }
     val releases = com.zipsync.app.ui.release.ReleasesController(viewModelScope, { vault.load() }, { library.find(it) })
     val runs = com.zipsync.app.ui.build.RunsController(viewModelScope, { vault.load() }, { library.find(it) })
     val builds = BuildController(application, viewModelScope) { vault.load() }
@@ -325,6 +331,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         cleanupMode = mode
     }
 
+    fun chooseCleanCaches(on: Boolean) {
+        store.cleanCaches = on
+        cleanCaches = on
+    }
+
+    fun chooseStorageWarn(mb: Int) {
+        store.storageWarnMb = mb
+        storageWarnMb = store.storageWarnMb
+    }
+
     fun chooseCleanupKeep(count: Int) {
         store.cleanupKeep = count
         cleanupKeep = store.cleanupKeep
@@ -393,7 +409,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         if (form.busy) return
         screen = when {
-            screen is Screen.SettingsPage -> Screen.Settings
+            screen is Screen.SettingsPage || screen == Screen.Storage -> Screen.Settings
             screen is Screen.Log || screen is Screen.Commit || screen is Screen.Builds || screen is Screen.Runs || screen is Screen.Releases -> Screen.Home
             (screen is Screen.Form || screen == Screen.Settings) && incoming.pending != null -> Screen.PickProject
             store.setupDone -> {

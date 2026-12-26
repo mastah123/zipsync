@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.42.0] - 2026-12-26
+
+### Added
+- Settings > Storage: scans every repository the token can see and lists them biggest first, with the artifacts and Actions caches each holds (tap a repo for the details). Totals at the top, with a warning when artifacts pass a size you pick (500 MB, 1, 2 or 5 GB).
+- One limit for all repositories: keep the newest 1, 3, 5 or 10 builds (the setting is shared with "Builds to keep on GitHub"). Artifacts of one build stay together.
+- "Clean up all" with a preview of what goes and how much it frees, then a confirmation. It deletes the older artifacts and, with "Also delete caches" on, all caches.
+- "Also delete caches" also applies after each passing build, for that build's repository.
+
+### Changed
+- On a "storage quota" failure, the Free space button opens Storage.
+
 ## [0.41.0] - 2026-12-25
 
 ### Changed

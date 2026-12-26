@@ -15,7 +15,7 @@ data class FailureKind(val title: String, val hint: String, val fix: Fix, val fi
             return when {
                 lines.any { QUOTA.containsMatchIn(it) } -> FailureKind(
                     "Artifact storage is full",
-                    "GitHub counts old builds against a quota and recalculates it every 6 to 12 hours. Delete old runs or artifacts, then re-run.",
+                    "GitHub counts old builds against a quota and recalculates it every 6 to 12 hours. Free space in Settings > Storage, then re-run.",
                     Fix.FREE_SPACE, "Free space",
                 )
                 TransientFailure.isTransient(failure) -> FailureKind(

@@ -80,7 +80,7 @@ fun FailureView(model: AppViewModel, record: BuildRecord, busy: Boolean) {
         Button(
             onClick = {
                 when (kind.fix) {
-                    Fix.FREE_SPACE -> model.show(Screen.Runs(record.projectId))
+                    Fix.FREE_SPACE -> model.show(Screen.Storage)
                     Fix.RERUN -> model.builds.rerun(record)
                     Fix.SETTINGS -> model.show(Screen.Settings)
                     Fix.NONE -> Unit
