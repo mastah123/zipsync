@@ -10,7 +10,7 @@ import com.zipsync.app.model.CommitMode
 
 @Composable
 fun ModeChips(selected: CommitMode?, enabled: Boolean = true, onSelect: (CommitMode) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ChipRow {
         CommitMode.entries.forEach { mode ->
             FilterChip(
                 selected = mode == selected,

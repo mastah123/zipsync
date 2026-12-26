@@ -1,5 +1,6 @@
 package com.zipsync.app.ui.storage
 
+import com.zipsync.app.ui.common.ChipRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,7 +77,7 @@ fun StorageScreen(model: AppViewModel) {
 
         SectionCard("Limit per repository") {
             Text("The newest builds keep their artifacts. Older ones are deleted by Clean up and after a passing build.", style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipRow {
                 LIMITS.forEach { count ->
                     FilterChip(selected = model.cleanupKeep == count, onClick = { model.chooseCleanupKeep(count) }, label = { Text("Keep $count") })
                 }
@@ -88,7 +89,7 @@ fun StorageScreen(model: AppViewModel) {
                 modifier = Modifier.toggleable(model.cleanCaches, role = Role.Switch) { model.chooseCleanCaches(it) },
             ) { Switch(checked = model.cleanCaches, onCheckedChange = null) }
             Text("Warn when artifacts reach", style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipRow {
                 WARN_MB.forEach { mb ->
                     FilterChip(selected = model.storageWarnMb == mb, onClick = { model.chooseStorageWarn(mb) }, label = { Text(ByteSize.format(mb * 1024L * 1024L)) })
                 }

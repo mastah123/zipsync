@@ -1,5 +1,6 @@
 package com.zipsync.app.ui.settings
 
+import com.zipsync.app.ui.common.ChipRow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import androidx.compose.material3.FilterChip
@@ -46,7 +47,7 @@ fun DownloadCard(model: AppViewModel) {
             title = "Clean up GitHub after a build",
             text = "Deletes older runs or artifacts once a build passes. Permanent. Needs Actions read and write.",
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             CleanupMode.entries.forEach { mode ->
                 FilterChip(
                     selected = model.cleanupMode == mode,
@@ -57,7 +58,7 @@ fun DownloadCard(model: AppViewModel) {
         }
         if (model.cleanupMode != CleanupMode.OFF) {
             SettingRow(icon = Icons.Default.Delete, title = "Builds to keep on GitHub", text = "The newest passing builds stay.")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipRow {
                 listOf(1, 3, 5, 10).forEach { count ->
                     FilterChip(
                         selected = model.cleanupKeep == count,
@@ -84,7 +85,7 @@ fun DownloadCard(model: AppViewModel) {
             title = "Artifacts to download",
             text = "Debug means the artifact name contains \"debug\".",
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             ArtifactMode.entries.forEach { mode ->
                 FilterChip(
                     selected = model.artifactMode == mode,
@@ -98,7 +99,7 @@ fun DownloadCard(model: AppViewModel) {
             title = "Keep recent builds",
             text = "Per project. Older ones are deleted.",
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             listOf(1, 3, 5).forEach { count ->
                 FilterChip(
                     selected = model.keepBuilds == count,

@@ -1,5 +1,6 @@
 package com.zipsync.app.ui.projects
 
+import com.zipsync.app.ui.common.ChipRow
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,7 +54,7 @@ fun ProjectSettingsFields(settings: SettingsDraft, enabled: Boolean, onChange: (
     Label("Project type")
     SettingsGroup {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipRow {
                 ProjectKind.entries.forEach { option ->
                     FilterChip(
                         selected = settings.kind == option,

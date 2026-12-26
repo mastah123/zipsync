@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.42.1] - 2026-12-26
+
+### Fixed
+- Rows of chips ("Keep 1, 3, 5, 10", warning size, clean-up mode, artifacts to download, commit mode) no longer squeeze the last chip into a column or cut it off. They slide sideways when they do not fit.
+
 ## [0.42.0] - 2026-12-26
 
 ### Added

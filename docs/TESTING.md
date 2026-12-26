@@ -423,3 +423,8 @@
 - [ ] Settings > Builds and downloads > Clean up GitHub after a build: the same keep count applies. With caches on and a passing build, the build note says how many caches were freed.
 - [ ] A failed build with the quota error: the Free space button opens Storage.
 - [ ] Back from Storage returns to Settings.
+
+## 0.42.1
+- [ ] Settings > Storage: "Keep 1 / 3 / 5 / 10" and the warning sizes (500 MB to 5 GB) all show; swipe the row sideways to reach the last one. No chip is squeezed into a column.
+- [ ] Settings > Builds and downloads: the clean-up chips and "Latest 1 / 3 / 5 / 10" slide sideways on a narrow screen.
+- [ ] Project settings commit mode chips and the artifact choice chips look the same on a normal screen.
